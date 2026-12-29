@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build and packaging output
+out/
+dist/
+build/Release/
+.vite/
+.webpack/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Code signing certificates and keys
+*.p12
+*.pfx
+*.pem
+*.key
+
+# Caches and coverage
+.npm/
+.eslintcache
+coverage/
+
+# Editor and OS files
+.vscode/*
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
