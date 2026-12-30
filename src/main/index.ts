@@ -1,34 +1,51 @@
-import { join } from 'node:path'
-import { app, BrowserWindow } from 'electron'
+import { app, type BrowserWindow, type Tray } from 'electron'
+import { registerIpc } from './ipc/register'
+import { hardenApp } from './security'
+import { createServices } from './services'
+import { createTray } from './tray'
+import { createWindow } from './window'
 
-const createWindow = () => {
-  const win = new BrowserWindow({
-    width: 800,
-    height: 600,
-    webPreferences: {
-      preload: join(__dirname, '../preload/index.js')
-    }
-  })
+let win: BrowserWindow
+let quitting = false
+// Kept here: a tray icon that is garbage collected disappears.
+export let tray: Tray
 
-  // Dev: load from the Vite server for hot reload. Production: load the built file.
-  const devUrl = process.env['ELECTRON_RENDERER_URL']
-  if (!app.isPackaged && devUrl) {
-    win.loadURL(devUrl)
-  } else {
-    win.loadFile(join(__dirname, '../renderer/index.html'))
-  }
+const showWindow = () => {
+  if (!win) return
+  if (win.isMinimized()) win.restore()
+  win.show()
+  win.focus()
 }
 
-app.whenReady().then(() => {
-  createWindow()
+const main = async () => {
+  await app.whenReady()
+  const getWindow = () => win
+  const services = await createServices(getWindow)
+  registerIpc(getWindow, services)
 
-  // macOS: reopen a window when the dock icon is clicked
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  win = createWindow(() => !quitting)
+  tray = createTray(showWindow, () => app.quit())
+  app.on('activate', showWindow)
+  await services.start()
+
+  app.on('before-quit', (event) => {
+    if (quitting) return
+    // Wait until the processes we started have ended.
+    event.preventDefault()
+    quitting = true
+    void services.stop().finally(() => app.quit())
   })
-})
+}
 
-// Windows/Linux: quit when all windows are closed
-app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit()
-})
+hardenApp()
+
+if (app.requestSingleInstanceLock()) {
+  app.on('second-instance', showWindow)
+  // The tray keeps the app alive when the window is closed.
+  app.on('window-all-closed', () => undefined)
+  // Ctrl+C or a system shutdown must also stop the started processes.
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => app.quit())
+  void main()
+} else {
+  app.quit()
+}

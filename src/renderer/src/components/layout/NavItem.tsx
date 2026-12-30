@@ -1,0 +1,31 @@
+import type { ReactNode } from 'react'
+import { cn } from '../ui/cn'
+import { Icon } from '../ui/Icon'
+
+interface Props {
+  icon: string
+  label: string
+  active: boolean
+  onClick: () => void
+  children?: ReactNode
+}
+
+export const NavItem = ({ icon, label, active, onClick, children }: Props) => (
+  <button
+    type="button"
+    aria-current={active ? 'page' : undefined}
+    onClick={onClick}
+    className={cn(
+      'flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-title-sm transition-colors duration-100',
+      active
+        ? 'bg-accent-soft text-primary'
+        : 'text-on-surface-variant hover:bg-hover hover:text-on-surface'
+    )}
+  >
+    <span className="flex min-w-0 items-center gap-2">
+      <Icon name={icon} />
+      {label}
+    </span>
+    {children}
+  </button>
+)

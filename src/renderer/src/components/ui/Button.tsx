@@ -1,0 +1,44 @@
+import type { ComponentProps } from 'react'
+import { cn } from './cn'
+import { Icon } from './Icon'
+
+const VARIANTS = {
+  primary: 'bg-primary text-on-primary border-transparent hover:bg-primary-hover',
+  secondary: 'bg-card text-on-surface border-outline-variant hover:bg-hover',
+  danger: 'bg-card text-error border-outline-variant hover:bg-error-container'
+}
+const SIZES = {
+  md: 'px-3 py-2 text-label-lg',
+  sm: 'px-2 py-1 text-label-sm'
+}
+
+type Props = ComponentProps<'button'> & {
+  variant?: keyof typeof VARIANTS
+  size?: keyof typeof SIZES
+  icon?: string
+}
+
+export const Button = ({
+  variant = 'secondary',
+  size = 'md',
+  icon,
+  className,
+  children,
+  type = 'button',
+  ...props
+}: Props) => (
+  <button
+    type={type}
+    className={cn(
+      'inline-flex shrink-0 items-center justify-center gap-1 rounded-control border transition-colors duration-100',
+      'disabled:opacity-50',
+      VARIANTS[variant],
+      SIZES[size],
+      className
+    )}
+    {...props}
+  >
+    {icon && <Icon name={icon} className={size === 'sm' ? 'text-[16px]' : 'text-[18px]'} />}
+    {children}
+  </button>
+)

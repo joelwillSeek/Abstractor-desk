@@ -1,0 +1,46 @@
+import { QueryClientProvider } from '@tanstack/react-query'
+import { useEffect, type ReactNode } from 'react'
+import type { LockState } from '../../../shared/types'
+import { queryClient } from '../queries/client'
+import { keys } from '../queries/keys'
+import { useUiStore } from '../stores/ui'
+
+const onLock = (state: LockState) => {
+  queryClient.setQueryData(keys.lock, state)
+  if (!state.locked) return void queryClient.invalidateQueries()
+  // Forget what was on screen, so nothing stays in the page while locked.
+  useUiStore.getState().closeDialog()
+  const keep: string[] = [keys.lock[0], keys.settings[0], keys.maximized[0]]
+  queryClient.removeQueries({ predicate: ({ queryKey }) => !keep.includes(String(queryKey[0])) })
+}
+
+const openStartPage = async () => {
+  const settings = await queryClient.fetchQuery({
+    queryKey: keys.settings,
+    queryFn: window.api.settings.get
+  })
+  useUiStore.getState().setPage(settings.startPage)
+}
+
+/** Writes everything the main process pushes into the query cache. */
+const listenToMain = () => {
+  const stops = [
+    window.api.lock.onChanged(onLock),
+    window.api.tools.onChanged(() => {
+      void queryClient.invalidateQueries({ queryKey: keys.tools })
+      void queryClient.invalidateQueries({ queryKey: keys.statuses })
+    }),
+    window.api.tools.onStatus((statuses) => queryClient.setQueryData(keys.statuses, statuses)),
+    window.api.sync.onChanged((state) => queryClient.setQueryData(keys.sync, state)),
+    window.api.window.onMaximizedChange((value) =>
+      queryClient.setQueryData(keys.maximized, value)
+    )
+  ]
+  return () => stops.forEach((stop) => stop())
+}
+
+export const AppProviders = ({ children }: { children: ReactNode }) => {
+  useEffect(listenToMain, [])
+  useEffect(() => void openStartPage(), [])
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+}

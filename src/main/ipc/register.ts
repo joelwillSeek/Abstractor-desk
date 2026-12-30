@@ -1,0 +1,22 @@
+import type { BrowserWindow } from 'electron'
+import type { Services } from '../services'
+import { createHandle } from './handle'
+import { registerLockHandlers } from './lock'
+import { registerLogHandlers } from './logs'
+import { registerSettingsHandlers } from './settings'
+import { registerSyncHandlers } from './sync'
+import { registerToolHandlers } from './tools'
+import { registerWindowHandlers } from './window'
+
+/** Connects every request from the page to the service that answers it. */
+export const registerIpc = (win: () => BrowserWindow, services: Services) => {
+  const { log, sync, store, runner, actions, settings, lock } = services
+  const handle = createHandle(win, lock.isLocked)
+
+  registerWindowHandlers(handle, win)
+  registerToolHandlers(handle, store, runner, actions)
+  registerSyncHandlers(handle, sync)
+  registerLogHandlers(handle, log)
+  registerSettingsHandlers(handle, settings)
+  registerLockHandlers(handle, lock)
+}

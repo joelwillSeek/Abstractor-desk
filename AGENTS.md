@@ -4,9 +4,7 @@ This file is the single source of truth for every AI agent and contributor worki
 
 ## Description
 
-Abstractor is a desktop app built with Electron and React.
-
-TODO (owner): describe what the app does and who it is for. Agents must not guess this; ask when it matters.
+Abstractor is a desktop launcher for developers. It saves local tools and MCP servers, starts and stops them with per-platform commands, auto-runs them at launch or on a schedule, keeps a timestamped activity log for each, and syncs the list across devices through the user's Google Drive.
 
 ## Decisions
 
@@ -18,15 +16,28 @@ TODO (owner): describe what the app does and who it is for. Agents must not gues
 | UI | React function components |
 | Shared UI state | Zustand |
 | Package manager | npm |
+| Data from the main process | TanStack Query |
+| Styling | Tailwind CSS v4 |
+| Window | Custom title bar; closing hides to the tray |
+| Storage | JSON files in `userData` |
+| Sync | Google Drive API, called from the main process |
 
 Ask the owner before replacing any of these or adding a library that overlaps with one.
 
 ## Structure
 
-- `src/main/`: main process. Windows, files, OS access, secrets.
-- `src/preload/`: the bridge. Exposes a small typed API as `window.api`.
-- `src/renderer/src/`: React UI. No Node.js or Electron imports.
-- `src/renderer/src/stores/`: Zustand stores, one file per topic.
+- `src/shared/`: types, the IPC channel list and presets. No Node.js, Electron or React imports.
+- `src/main/`: main process. `ipc/` holds handlers, `services/` does OS work, `services/drive/` does sync.
+- `src/preload/`: the bridge. `api/` has one file per domain of `window.api`.
+- `src/renderer/src/components/ui/`: generic components with no store or query access.
+- `src/renderer/src/components/layout/`: the app frame.
+- `src/renderer/src/components/tools/`: tool pieces shared by screens.
+- `src/renderer/src/screens/<name>/`: one folder per screen or dialog.
+- `src/renderer/src/queries/`: TanStack Query keys and one hook per domain.
+- `src/renderer/src/providers/`: app-wide providers.
+- `src/renderer/src/stores/`: Zustand stores for UI state, one file per topic.
+- `src/renderer/src/styles/theme.css`: design tokens.
+- `resources/`: logo and icons.
 - `out/`: build output. Never edit or commit it.
 
 ## Commands
@@ -53,11 +64,66 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 3. Values are copied into the built app as plain text, so anyone with the app can read them. No prefix makes a value secret. Real secrets belong on a server.
 4. When adding a variable, list its name with a fake value in `.env.example`.
 
+### SOLID
+
+1. Single responsibility: one component, hook, store or service per file, with one reason to change. UI draws, stores hold state, main-process services do OS work.
+2. Open/closed: extend through `variant` props, `children` and lookup tables, not new `if` chains in shared components.
+3. Liskov: wrappers accept the props of the element they wrap (`ComponentProps<'button'>`) and behave like it.
+4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `logs`).
+5. Dependency inversion: components depend on query hooks, stores and typed contracts in `src/shared/`, never on IPC. Services receive dependencies (file path, callbacks) as arguments.
+
 ### State
 
-1. Use Zustand for state shared between components and `useState` for state used by one component.
-2. Select only what is needed: `useCounterStore((state) => state.count)`, not the whole store.
-3. Change state through actions defined in the store.
+1. Data owned by the main process is read and changed through TanStack Query. Never copy it into Zustand.
+2. Zustand holds shared UI state; `useState` holds state used by one component.
+3. Select only what is needed: `useUiStore((state) => state.page)`, not the whole store.
+4. Change store state through actions defined in the store.
+
+### Hooks and providers
+
+1. One hook per domain (`useTools`, `useDrive`, `useLogs`, `useTheme`) holds that domain's data and actions. Add to it instead of writing another small hook.
+2. Do not write a hook that only wraps another hook. A component reaches data in one step.
+3. App-wide wiring, such as listening to events from main, lives in `providers/`, not in `App.tsx` or `main.tsx`.
+4. Shared UI logic goes in the Zustand store's actions.
+5. Readability comes before splitting. A longer file is better than a chain of files.
+
+### Components
+
+1. Anything used twice, or with its own behaviour, becomes a component. Check `components/ui/` before writing markup.
+2. Screens never import from other screens. Shared pieces move up into `components/`.
+3. Aim for under 150 lines per file, unless splitting makes it harder to read.
+
+### React
+
+1. Function components and hooks only. Keep render pure.
+2. Use `useEffect` only to sync with something outside React, always with cleanup.
+3. Derive values during render; do not copy them into state.
+4. Use stable ids as keys, never the array index, when a list can change.
+5. Never use `innerHTML` or `dangerouslySetInnerHTML`.
+6. Use semantic elements and labels, with keyboard support and visible focus.
+
+### Electron
+
+1. Keep one typed IPC channel list in `src/shared/`: `invoke`/`handle` for requests, events for pushes.
+2. Check the sender of every IPC message and validate every argument.
+3. Deny new windows, navigation and permission requests.
+4. The renderer never passes a command to run or a URL to open. It passes a tool id and main looks up the rest.
+5. Event subscriptions in preload pass only the payload and return an unsubscribe function.
+6. Use async Node APIs in main. Track every started process and stop it on quit.
+7. A command that arrives through sync must not run until the user approves it on that device.
+8. While the app is locked, main answers only the channels in `OPEN_WHEN_LOCKED` and pushes no data to the page.
+
+### electron-vite
+
+1. Keep preload sandboxed: CommonJS output, `preload.build.externalizeDeps: false`, and no `"type": "module"` in `package.json`.
+2. Load main-process files with `?asset` imports, not hand-built paths.
+3. Renderer packages are bundled at build time. No CDNs; fonts and icons are local.
+4. `npm run dev` watches main and preload (`electron-vite dev -w`).
+
+### Styling
+
+1. Colors, type and radii are tokens in `styles/theme.css`. No raw hex in components.
+2. Dark mode changes token values, so components do not use `dark:` classes.
 
 ### Code
 

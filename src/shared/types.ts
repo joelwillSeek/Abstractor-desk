@@ -1,0 +1,107 @@
+export const PLATFORMS = ['macos', 'linux', 'windows'] as const
+export type Platform = (typeof PLATFORMS)[number]
+export type Commands = Record<Platform, string>
+
+export type ToolKind = 'tool' | 'mcp'
+export type Transport = 'stdio' | 'http'
+export type Trigger = 'off' | 'launch' | 'schedule'
+export const CADENCES = ['daily', 'weekdays', 'hourly', 'once'] as const
+export type Cadence = (typeof CADENCES)[number]
+
+export interface Schedule {
+  time: string
+  cadence: Cadence
+  /** Local date (YYYY-MM-DD) for a one-off run. */
+  date: string | null
+}
+
+export interface ToolInput {
+  name: string
+  kind: ToolKind
+  presetId: string | null
+  commands: Commands
+  stopCommands: Commands
+  port: number | null
+  transport: Transport | null
+  trigger: Trigger
+  schedule: Schedule | null
+}
+
+export interface Tool extends ToolInput {
+  id: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ToolView extends Tool {
+  /** True when the command came from another device and was not approved here. */
+  needsApproval: boolean
+}
+
+export interface ToolData {
+  schemaVersion: number
+  items: Tool[]
+  /** Deleted tool ids and when they were deleted, so sync does not revive them. */
+  deleted: Record<string, string>
+  order: string[]
+  orderUpdatedAt: string
+}
+
+export interface ToolStatus {
+  state: 'stopped' | 'starting' | 'running' | 'failed'
+  message?: string
+}
+export type Statuses = Record<string, ToolStatus>
+
+export const THEMES = ['system', 'light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
+export const ACCENTS = ['slate', 'teal', 'indigo', 'rose'] as const
+export type Accent = (typeof ACCENTS)[number]
+export const PAGES = ['quick-launch', 'auto-run', 'mcp', 'drive', 'settings'] as const
+export type Page = (typeof PAGES)[number]
+export const AUTO_LOCK_MINUTES = [0, 1, 5, 15, 30] as const
+
+export interface Settings {
+  theme: Theme
+  accent: Accent
+  startPage: Page
+  showStats: boolean
+  /** Minutes without input before the app locks. 0 means never. */
+  autoLockMinutes: number
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'system',
+  accent: 'slate',
+  startPage: 'quick-launch',
+  showStats: true,
+  autoLockMinutes: 5
+}
+
+export interface LockState {
+  enabled: boolean
+  locked: boolean
+  /** False when the system has no keychain to protect the stored password. */
+  secureStore: boolean
+}
+
+export type RunTrigger = 'manual' | 'launch' | 'schedule'
+
+export interface LogRecord {
+  time: string
+  runId: string
+  type: 'event' | 'stdout' | 'stderr'
+  text: string
+  trigger?: RunTrigger
+}
+
+export interface SyncState {
+  configured: boolean
+  connected: boolean
+  account: { name: string; email: string } | null
+  syncing: boolean
+  lastSyncedAt: string | null
+  error: string | null
+  /** False when the sign-in cannot be stored safely and is lost on restart. */
+  remembered: boolean
+}

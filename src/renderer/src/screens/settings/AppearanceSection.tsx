@@ -1,0 +1,65 @@
+import { ACCENTS, THEMES, type Page } from '../../../../shared/types'
+import { Card } from '../../components/ui/Card'
+import { PanelHeader } from '../../components/ui/PanelHeader'
+import { SegmentedControl } from '../../components/ui/SegmentedControl'
+import { SelectField } from '../../components/ui/SelectField'
+import { useSettings } from '../../queries/settings'
+
+const PAGE_LABELS: Record<Page, string> = {
+  'quick-launch': 'Quick Launch',
+  'auto-run': 'Auto Run',
+  mcp: 'MCP Servers',
+  drive: 'Google Drive',
+  settings: 'Settings'
+}
+
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
+const options = <T extends string>(values: readonly T[]) =>
+  values.map((value) => ({ value, label: capitalize(value) }))
+
+export const AppearanceSection = () => {
+  const { settings, update } = useSettings()
+
+  return (
+    <Card>
+      <PanelHeader title="Appearance" description="Theme and personalization for this device." />
+      <div className="flex flex-col items-start gap-4 p-4">
+        <span className="text-label-sm text-on-surface-variant">Theme</span>
+        <SegmentedControl
+          label="Theme"
+          value={settings.theme}
+          onChange={(theme) => update({ theme })}
+          options={options(THEMES)}
+        />
+        <span className="text-label-sm text-on-surface-variant">Accent color</span>
+        <SegmentedControl
+          label="Accent color"
+          value={settings.accent}
+          onChange={(accent) => update({ accent })}
+          options={options(ACCENTS)}
+        />
+        <SelectField
+          label="Open on"
+          className="w-60"
+          value={settings.startPage}
+          onChange={(event) => update({ startPage: event.target.value as Page })}
+        >
+          {Object.entries(PAGE_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </SelectField>
+        <label className="flex items-center gap-2 text-body-md">
+          <input
+            type="checkbox"
+            className="size-4 accent-primary"
+            checked={settings.showStats}
+            onChange={(event) => update({ showStats: event.target.checked })}
+          />
+          Show the summary cards
+        </label>
+      </div>
+    </Card>
+  )
+}

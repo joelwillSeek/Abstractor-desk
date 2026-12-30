@@ -1,0 +1,34 @@
+import { create } from 'zustand'
+import type { Page, Platform } from '../../../shared/types'
+
+export type Dialog =
+  | { type: 'add-tool' }
+  | { type: 'add-mcp' }
+  | { type: 'edit' | 'logs' | 'delete' | 'approve'; id: string }
+
+interface UiState {
+  page: Page
+  sidebarOpen: boolean
+  platformFilter: Platform | 'all'
+  dialog: Dialog | null
+  setPage: (page: Page) => void
+  setSidebarOpen: (open: boolean) => void
+  setPlatformFilter: (filter: Platform | 'all') => void
+  openDialog: (dialog: Dialog) => void
+  closeDialog: () => void
+}
+
+const wide = () => window.matchMedia('(min-width: 64rem)').matches
+
+export const useUiStore = create<UiState>()((set) => ({
+  page: 'quick-launch',
+  sidebarOpen: wide(),
+  platformFilter: 'all',
+  dialog: null,
+  // On narrow windows the sidebar covers the page, so choosing a page closes it.
+  setPage: (page) => set((state) => ({ page, sidebarOpen: wide() && state.sidebarOpen })),
+  setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
+  setPlatformFilter: (platformFilter) => set({ platformFilter }),
+  openDialog: (dialog) => set({ dialog }),
+  closeDialog: () => set({ dialog: null })
+}))

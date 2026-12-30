@@ -1,0 +1,141 @@
+// Checks everything that comes from outside the main process: IPC, disk and Drive.
+import {
+  ACCENTS,
+  AUTO_LOCK_MINUTES,
+  CADENCES,
+  DEFAULT_SETTINGS,
+  PAGES,
+  THEMES,
+  PLATFORMS,
+  type Commands,
+  type Schedule,
+  type Settings,
+  type Tool,
+  type ToolData,
+  type ToolInput
+} from '../shared/types'
+
+export const SCHEMA_VERSION = 1
+
+const fail = (what: string): never => {
+  throw new Error(`Invalid ${what}`)
+}
+
+const record = (value: unknown, what: string): Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : fail(what)
+
+const text = (value: unknown, what: string, max: number): string =>
+  typeof value === 'string' && value.length <= max && !value.includes('\0') ? value : fail(what)
+
+const oneOf = <T extends string>(value: unknown, options: readonly T[], what: string): T =>
+  options.find((option) => option === value) ?? fail(what)
+
+const isoDate = (value: unknown, what: string) => {
+  const date = text(value, what, 40)
+  return Number.isNaN(Date.parse(date)) ? fail(what) : date
+}
+
+/** Ids become log file names, so only safe characters are allowed. */
+export const parseId = (value: unknown): string =>
+  typeof value === 'string' && /^[a-z0-9-]{1,64}$/.test(value) ? value : fail('id')
+
+export const parseIds = (value: unknown): string[] =>
+  Array.isArray(value) && value.length <= 1000 ? value.map(parseId) : fail('id list')
+
+const parseCommands = (value: unknown): Commands => {
+  const source = record(value, 'commands')
+  const entries = PLATFORMS.map((p) => [p, text(source[p], 'command', 4000).trim()])
+  return Object.fromEntries(entries) as Commands
+}
+
+const parseSchedule = (value: unknown): Schedule => {
+  const source = record(value, 'schedule')
+  const time = text(source.time, 'time', 5)
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) fail('time')
+  return {
+    time,
+    cadence: oneOf(source.cadence, CADENCES, 'cadence'),
+    date: source.date == null ? null : text(source.date, 'date', 10)
+  }
+}
+
+const parsePort = (value: unknown): number | null => {
+  if (value === null) return null
+  return Number.isInteger(value) && (value as number) > 0 && (value as number) < 65536
+    ? (value as number)
+    : fail('port')
+}
+
+export const parseToolInput = (value: unknown): ToolInput => {
+  const source = record(value, 'tool')
+  const name = text(source.name, 'name', 100).trim()
+  const commands = parseCommands(source.commands)
+  if (!name) fail('name')
+  if (!PLATFORMS.some((p) => commands[p])) fail('commands: at least one is required')
+  const trigger = oneOf(source.trigger, ['off', 'launch', 'schedule'] as const, 'trigger')
+  return {
+    name,
+    commands,
+    trigger,
+    kind: oneOf(source.kind, ['tool', 'mcp'] as const, 'kind'),
+    presetId: source.presetId == null ? null : parseId(source.presetId),
+    stopCommands: parseCommands(source.stopCommands),
+    port: parsePort(source.port),
+    transport:
+      source.transport == null
+        ? null
+        : oneOf(source.transport, ['stdio', 'http'] as const, 'transport'),
+    schedule: trigger === 'schedule' ? parseSchedule(source.schedule) : null
+  }
+}
+
+const parseTool = (value: unknown): Tool => {
+  const source = record(value, 'tool')
+  return {
+    ...parseToolInput(source),
+    id: parseId(source.id),
+    createdAt: isoDate(source.createdAt, 'createdAt'),
+    updatedAt: isoDate(source.updatedAt, 'updatedAt')
+  }
+}
+
+export const parseToolData = (value: unknown): ToolData => {
+  const source = record(value, 'data file')
+  if (typeof source.schemaVersion !== 'number') fail('schemaVersion')
+  if ((source.schemaVersion as number) > SCHEMA_VERSION) {
+    throw new Error('This data was written by a newer version of Abstractor. Update the app.')
+  }
+  if (!Array.isArray(source.items) || source.items.length > 1000) fail('items')
+  const deleted = Object.entries(record(source.deleted, 'deleted list')).map(([id, date]) => [
+    parseId(id),
+    isoDate(date, 'deletion date')
+  ])
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    items: (source.items as unknown[]).map(parseTool),
+    deleted: Object.fromEntries(deleted),
+    order: parseIds(source.order),
+    orderUpdatedAt: isoDate(source.orderUpdatedAt, 'order date')
+  }
+}
+
+/** Missing values get their default, so files from older versions still load. */
+export const parseSettings = (value: unknown): Settings => {
+  const source = { ...DEFAULT_SETTINGS, ...record(value, 'settings') }
+  return {
+    theme: oneOf(source.theme, THEMES, 'theme'),
+    accent: oneOf(source.accent, ACCENTS, 'accent'),
+    startPage: oneOf(source.startPage, PAGES, 'start page'),
+    showStats: typeof source.showStats === 'boolean' ? source.showStats : fail('showStats'),
+    autoLockMinutes:
+      AUTO_LOCK_MINUTES.find((minutes) => minutes === source.autoLockMinutes) ??
+      fail('auto-lock time')
+  }
+}
+
+export const parsePassword = (value: unknown): string => {
+  const password = text(value, 'password', 128)
+  return password.length >= 4 ? password : fail('password: use at least 4 characters')
+}
