@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { cn } from '../ui/cn'
 import { Icon } from '../ui/Icon'
@@ -16,12 +17,17 @@ export const NavItem = ({ icon, label, active, onClick, children }: Props) => (
     aria-current={active ? 'page' : undefined}
     onClick={onClick}
     className={cn(
-      'flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-title-sm transition-colors duration-100',
-      active
-        ? 'bg-accent-soft text-primary'
-        : 'text-on-surface-variant hover:bg-hover hover:text-on-surface'
+      'relative isolate flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-title-sm transition-colors duration-100',
+      active ? 'text-primary' : 'text-on-surface-variant hover:bg-hover hover:text-on-surface'
     )}
   >
+    {/* One highlight shared by all items, so it glides to the chosen one. */}
+    {active && (
+      <motion.span
+        layoutId="nav-highlight"
+        className="absolute inset-0 -z-10 rounded-control bg-accent-soft"
+      />
+    )}
     <span className="flex min-w-0 items-center gap-2">
       <Icon name={icon} />
       {label}

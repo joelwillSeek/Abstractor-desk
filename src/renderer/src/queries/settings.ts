@@ -12,8 +12,8 @@ const watchDark = (notify: () => void) => {
 }
 
 export const useSettings = () => {
-  const settings =
-    useQuery({ queryKey: keys.settings, queryFn: window.api.settings.get }).data ?? DEFAULT_SETTINGS
+  const query = useQuery({ queryKey: keys.settings, queryFn: window.api.settings.get })
+  const settings = query.data ?? DEFAULT_SETTINGS
   const save = useMutation({
     mutationFn: window.api.settings.set,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.settings })
@@ -21,6 +21,7 @@ export const useSettings = () => {
 
   return {
     settings,
+    loaded: query.isSuccess,
     /** Whether dark colors are showing, whatever chose them. */
     dark: useSyncExternalStore(watchDark, () => darkQuery.matches),
     update: (patch: Partial<Settings>) => save.mutate({ ...settings, ...patch })

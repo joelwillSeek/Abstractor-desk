@@ -19,20 +19,22 @@ export const TitleBar = ({ children }: { children?: ReactNode }) => {
       )}
     >
       <div className="flex min-w-0 items-center gap-2">
-        <Logo className="size-5" />
+        <Logo className="size-3.5" />
         <h1 className="font-headline text-title-sm font-normal">Abstractor</h1>
         {children}
       </div>
       {os === 'linux' && (
         <div className="app-no-drag flex shrink-0 items-center gap-1">
-          <IconButton icon="remove" label="Minimize window" onClick={window.api.window.minimize} />
+          <IconButton icon="remove" iconClassName="text-[14px]" label="Minimize window" onClick={window.api.window.minimize} />
           <IconButton
             icon={maximized ? 'filter_none' : 'crop_square'}
+            iconClassName="text-[13px]"
             label={maximized ? 'Restore window' : 'Maximize window'}
             onClick={window.api.window.toggleMaximize}
           />
           <IconButton
             icon="close"
+            iconClassName="text-[14px]"
             label="Close window (keeps running in the tray)"
             className="hover:bg-error-container!"
             onClick={window.api.window.close}

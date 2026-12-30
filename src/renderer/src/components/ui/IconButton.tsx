@@ -11,12 +11,14 @@ type Props = ComponentProps<'button'> & {
   icon: string
   label: string
   variant?: keyof typeof VARIANTS
+  iconClassName?: string
 }
 
 export const IconButton = ({
   icon,
   label,
   variant = 'ghost',
+  iconClassName,
   className,
   type = 'button',
   ...props
@@ -33,6 +35,6 @@ export const IconButton = ({
     )}
     {...props}
   >
-    <Icon name={icon} />
+    <Icon name={icon} className={iconClassName} />
   </button>
 )

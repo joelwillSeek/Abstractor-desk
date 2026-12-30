@@ -1,5 +1,7 @@
+import { motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { Icon } from './Icon'
+import { fadeUp } from './motion'
 
 interface Props {
   message: string
@@ -18,7 +20,8 @@ export const Toast = ({ message, icon, onDone }: Props) => {
   }, [onDone])
 
   return (
-    <div
+    <motion.div
+      {...fadeUp}
       ref={ref}
       popover="manual"
       role="status"
@@ -26,6 +29,6 @@ export const Toast = ({ message, icon, onDone }: Props) => {
     >
       <Icon name={icon} className="text-[16px]" />
       {message}
-    </div>
+    </motion.div>
   )
 }

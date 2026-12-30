@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { useTools } from '../../queries/tools'
 import { useUiStore } from '../../stores/ui'
 import { PLATFORM_META } from '../../../../shared/platform'
@@ -39,17 +40,19 @@ export const QuickLaunchPage = () => {
           </EmptyState>
         )}
         <ul className="divide-y divide-outline-variant">
-          {visible.map((tool, index) => (
-            <ToolRow
-              key={tool.id}
-              tool={tool}
-              platform={platform}
-              status={statuses[tool.id]}
-              previousId={visible[index - 1]?.id}
-              nextId={visible[index + 1]?.id}
-              onMove={move}
-            />
-          ))}
+          <AnimatePresence initial={false}>
+            {visible.map((tool, index) => (
+              <ToolRow
+                key={tool.id}
+                tool={tool}
+                platform={platform}
+                status={statuses[tool.id]}
+                previousId={visible[index - 1]?.id}
+                nextId={visible[index + 1]?.id}
+                onMove={move}
+              />
+            ))}
+          </AnimatePresence>
         </ul>
       </Card>
     </>

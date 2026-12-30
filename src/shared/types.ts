@@ -1,3 +1,5 @@
+import { DEFAULT_SHORTCUTS, type Shortcuts } from './shortcuts'
+
 export const PLATFORMS = ['macos', 'linux', 'windows'] as const
 export type Platform = (typeof PLATFORMS)[number]
 export type Commands = Record<Platform, string>
@@ -66,8 +68,12 @@ export interface Settings {
   accent: Accent
   startPage: Page
   showStats: boolean
+  animations: boolean
   /** Minutes without input before the app locks. 0 means never. */
   autoLockMinutes: number
+  shortcuts: Shortcuts
+  /** True once the shortcut list was shown on first start. */
+  seenShortcuts: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -75,7 +81,10 @@ export const DEFAULT_SETTINGS: Settings = {
   accent: 'slate',
   startPage: 'quick-launch',
   showStats: true,
-  autoLockMinutes: 5
+  animations: true,
+  autoLockMinutes: 5,
+  shortcuts: DEFAULT_SHORTCUTS,
+  seenShortcuts: false
 }
 
 export interface LockState {

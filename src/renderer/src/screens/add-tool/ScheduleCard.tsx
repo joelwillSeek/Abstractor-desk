@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'motion/react'
 import { CADENCES, type Cadence } from '../../../../shared/types'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { SelectField } from '../../components/ui/SelectField'
@@ -36,28 +37,37 @@ export const ScheduleCard = ({ fields, onChange }: Props) => (
         ]}
       />
     </div>
-    {fields.trigger === 'schedule' && (
-      <div className="grid grid-cols-1 gap-3 border-t border-outline-variant pt-2 sm:grid-cols-2">
-        <TextField
-          label="Run at Time"
-          type="time"
-          mono
-          required
-          value={fields.time}
-          onChange={(event) => onChange({ time: event.target.value })}
-        />
-        <SelectField
-          label="Repeat"
-          value={fields.cadence}
-          onChange={(event) => onChange({ cadence: event.target.value as Cadence })}
+    <AnimatePresence initial={false}>
+      {fields.trigger === 'schedule' && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          className="overflow-hidden"
         >
-          {CADENCES.map((cadence) => (
-            <option key={cadence} value={cadence}>
-              {CADENCE_LABELS[cadence]}
-            </option>
-          ))}
-        </SelectField>
-      </div>
-    )}
+          <div className="grid grid-cols-1 gap-3 border-t border-outline-variant pt-2 sm:grid-cols-2">
+            <TextField
+              label="Run at Time"
+              type="time"
+              mono
+              required
+              value={fields.time}
+              onChange={(event) => onChange({ time: event.target.value })}
+            />
+            <SelectField
+              label="Repeat"
+              value={fields.cadence}
+              onChange={(event) => onChange({ cadence: event.target.value as Cadence })}
+            >
+              {CADENCES.map((cadence) => (
+                <option key={cadence} value={cadence}>
+                  {CADENCE_LABELS[cadence]}
+                </option>
+              ))}
+            </SelectField>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   </div>
 )

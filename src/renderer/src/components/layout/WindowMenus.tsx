@@ -1,40 +1,49 @@
+import { comboLabel, type ShortcutId } from '../../../../shared/shortcuts'
 import { useLock } from '../../queries/lock'
 import { useSettings } from '../../queries/settings'
-import { useTools } from '../../queries/tools'
-import { useUiStore } from '../../stores/ui'
+import { useAppActions } from '../shortcuts/useAppActions'
 import { Menu, type MenuItem } from '../ui/Menu'
 
 export const WindowMenus = () => {
-  const openDialog = useUiStore((state) => state.openDialog)
-  const sidebarOpen = useUiStore((state) => state.sidebarOpen)
-  const setSidebarOpen = useUiStore((state) => state.setSidebarOpen)
-  const { startQueue, stopAll } = useTools()
-  const { update } = useSettings()
-  const { state: lock, lockNow } = useLock()
-  const setPage = useUiStore((state) => state.setPage)
+  const actions = useAppActions()
+  const { settings, update } = useSettings()
+  const locks = useLock().state?.enabled
+
+  /** A menu entry for an action that can have a shortcut. */
+  const entry = (id: ShortcutId, label: string, icon: string): MenuItem => ({
+    label,
+    icon,
+    hint: comboLabel(settings.shortcuts[id], window.api.window.os === 'darwin'),
+    onSelect: actions[id]
+  })
 
   const menus: Record<string, MenuItem[]> = {
     File: [
-      { label: 'Add Tool', icon: 'add', onSelect: () => openDialog({ type: 'add-tool' }) },
-      { label: 'Add MCP Server', icon: 'hub', onSelect: () => openDialog({ type: 'add-mcp' }) },
-      { label: 'Settings', icon: 'settings', onSelect: () => setPage('settings') },
-      ...(lock?.enabled
-        ? [{ label: 'Lock now', icon: 'lock', onSelect: () => lockNow.mutate() }]
-        : []),
-      { label: 'Hide to tray', icon: 'close', onSelect: () => void window.api.window.close() },
+      entry('addTool', 'Add Tool', 'add'),
+      entry('addMcp', 'Add MCP Server', 'hub'),
+      entry('openSettings', 'Settings', 'settings'),
+      ...(locks ? [entry('lockNow', 'Lock now', 'lock')] : []),
+      entry('hideWindow', 'Hide to tray', 'close'),
       { label: 'Quit', icon: 'power_settings_new', onSelect: () => void window.api.window.quit() }
     ],
     Tools: [
-      { label: 'Start Auto-Run Queue', icon: 'bolt', onSelect: () => startQueue.mutate() },
-      { label: 'Stop All', icon: 'stop', onSelect: () => stopAll.mutate() }
+      entry('startQueue', 'Start Auto-Run Queue', 'bolt'),
+      entry('stopAll', 'Stop All', 'stop')
     ],
     View: [
-      { label: 'Toggle sidebar', icon: 'dock_to_left', onSelect: () => setSidebarOpen(!sidebarOpen) },
+      entry('toggleSidebar', 'Toggle sidebar', 'dock_to_left'),
       { label: 'Light theme', icon: 'light_mode', onSelect: () => update({ theme: 'light' }) },
       { label: 'Dark theme', icon: 'dark_mode', onSelect: () => update({ theme: 'dark' }) },
       { label: 'System theme', icon: 'computer', onSelect: () => update({ theme: 'system' }) }
     ],
-    Help: [{ label: 'Open log folder', icon: 'folder_open', onSelect: () => void window.api.logs.openFolder() }]
+    Help: [
+      entry('showShortcuts', 'Keyboard shortcuts', 'keyboard'),
+      {
+        label: 'Open log folder',
+        icon: 'folder_open',
+        onSelect: () => void window.api.logs.openFolder()
+      }
+    ]
   }
 
   return (
@@ -42,6 +51,7 @@ export const WindowMenus = () => {
       {Object.entries(menus).map(([name, items]) => (
         <Menu
           key={name}
+          group="window-menu"
           items={items}
           trigger={(props) => (
             <button

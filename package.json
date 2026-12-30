@@ -4,14 +4,12 @@
   "description": "Desktop launcher for local tools and MCP servers",
   "main": "./out/main/index.js",
   "scripts": {
+    "postinstall": "install-electron",
     "dev": "electron-vite dev -w",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit",
     "build": "pnpm typecheck && electron-vite build",
-    "dist": "pnpm build && electron-builder --publish never",
-    "dist:linux": "pnpm dist --linux",
-    "dist:win": "pnpm dist --win",
-    "dist:mac": "pnpm dist --mac"
+    "dist": "node scripts/dist.mjs"
   },
   "repository": {
     "type": "git",
@@ -37,6 +35,7 @@
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "material-symbols": "^0.51.0",
+    "motion": "^15.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwindcss": "^4.3.5",

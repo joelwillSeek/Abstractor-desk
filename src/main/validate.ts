@@ -14,6 +14,7 @@ import {
   type ToolData,
   type ToolInput
 } from '../shared/types'
+import { SHORTCUT_ACTIONS, type Shortcuts } from '../shared/shortcuts'
 
 export const SCHEMA_VERSION = 1
 
@@ -121,6 +122,15 @@ export const parseToolData = (value: unknown): ToolData => {
   }
 }
 
+const parseShortcuts = (value: unknown): Shortcuts => {
+  const source = record(value, 'shortcuts')
+  const entries = SHORTCUT_ACTIONS.map(({ id, keys }) => {
+    const combo = text(source[id] ?? keys, 'shortcut', 40)
+    return [id, /^((Mod|Alt|Shift)\+)*[^+]*$/.test(combo) ? combo : fail('shortcut')]
+  })
+  return Object.fromEntries(entries) as Shortcuts
+}
+
 /** Missing values get their default, so files from older versions still load. */
 export const parseSettings = (value: unknown): Settings => {
   const source = { ...DEFAULT_SETTINGS, ...record(value, 'settings') }
@@ -129,9 +139,12 @@ export const parseSettings = (value: unknown): Settings => {
     accent: oneOf(source.accent, ACCENTS, 'accent'),
     startPage: oneOf(source.startPage, PAGES, 'start page'),
     showStats: typeof source.showStats === 'boolean' ? source.showStats : fail('showStats'),
+    animations: source.animations !== false,
     autoLockMinutes:
       AUTO_LOCK_MINUTES.find((minutes) => minutes === source.autoLockMinutes) ??
-      fail('auto-lock time')
+      fail('auto-lock time'),
+    shortcuts: parseShortcuts(source.shortcuts),
+    seenShortcuts: source.seenShortcuts === true
   }
 }
 

@@ -1,3 +1,4 @@
+import { AnimatePresence, MotionGlobalConfig } from 'motion/react'
 import { useEffect } from 'react'
 import { TitleBar } from './components/layout/TitleBar'
 import { Toast } from './components/ui/Toast'
@@ -9,7 +10,7 @@ import { Workspace } from './Workspace'
 
 export const App = () => {
   const { state: lock } = useLock()
-  const { accent } = useSettings().settings
+  const { accent, animations } = useSettings().settings
   const toast = useToastStore((state) => state.toast)
   const clearToast = useToastStore((state) => state.clear)
 
@@ -17,6 +18,12 @@ export const App = () => {
   useEffect(() => {
     document.documentElement.dataset.accent = accent
   }, [accent])
+
+  // Motion has its own switch; theme.css handles the CSS animations.
+  useEffect(() => {
+    MotionGlobalConfig.skipAnimations = !animations
+    document.documentElement.dataset.motion = animations ? 'on' : 'off'
+  }, [animations])
 
   return (
     <div className="flex h-screen flex-col">
@@ -27,7 +34,9 @@ export const App = () => {
         </>
       )}
       {lock && !lock.locked && <Workspace />}
-      {toast && <Toast key={toast.id} {...toast} onDone={clearToast} />}
+      <AnimatePresence>
+        {toast && <Toast key={toast.id} {...toast} onDone={clearToast} />}
+      </AnimatePresence>
     </div>
   )
 }

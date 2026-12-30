@@ -1,5 +1,6 @@
 import { ACCENTS, THEMES, type Page } from '../../../../shared/types'
 import { Card } from '../../components/ui/Card'
+import { Checkbox } from '../../components/ui/Checkbox'
 import { PanelHeader } from '../../components/ui/PanelHeader'
 import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { SelectField } from '../../components/ui/SelectField'
@@ -50,15 +51,16 @@ export const AppearanceSection = () => {
             </option>
           ))}
         </SelectField>
-        <label className="flex items-center gap-2 text-body-md">
-          <input
-            type="checkbox"
-            className="size-4 accent-primary"
-            checked={settings.showStats}
-            onChange={(event) => update({ showStats: event.target.checked })}
-          />
-          Show the summary cards
-        </label>
+        <Checkbox
+          label="Show the summary cards"
+          checked={settings.showStats}
+          onChange={(event) => update({ showStats: event.target.checked })}
+        />
+        <Checkbox
+          label="Animations"
+          checked={settings.animations}
+          onChange={(event) => update({ animations: event.target.checked })}
+        />
       </div>
     </Card>
   )

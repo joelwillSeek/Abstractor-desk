@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* In a layer, so our size classes can override the icon font's own 24px. */
+@import 'material-symbols/outlined.css' layer(base);
 
 /* Light values. Dark values override the same names below, so components need no dark: classes. */
 @theme {
@@ -139,6 +141,19 @@
   body {
     @apply bg-page font-sans text-body-md text-on-surface antialiased;
     overflow: hidden;
+    /* Like a desktop app: dragging the mouse does not highlight the interface. */
+    user-select: none;
+  }
+  /* Text people may want to copy stays selectable. */
+  input,
+  textarea,
+  code {
+    user-select: text;
+  }
+  img,
+  svg,
+  a {
+    -webkit-user-drag: none;
   }
   button:not(:disabled) {
     cursor: pointer;
@@ -149,6 +164,7 @@
   }
   dialog::backdrop {
     background: var(--color-scrim);
+    animation: fade-in 180ms ease-out;
   }
 }
 
@@ -159,4 +175,44 @@
 
 @utility app-no-drag {
   -webkit-app-region: no-drag;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Menus are native popovers, which CSS can animate both ways. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-menu] {
+    opacity: 0;
+    translate: 0 -4px;
+    transition:
+      opacity 120ms,
+      translate 120ms,
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+  }
+  [data-menu]:popover-open {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}
+
+/* "Animations" turned off in Settings. */
+:root[data-motion='off'] {
+  *,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  button:active {
+    scale: 1 !important;
+  }
 }

@@ -1,9 +1,11 @@
 import { useDrive } from '../../queries/drive'
 import { useTools } from '../../queries/tools'
+import { motion } from 'motion/react'
 import type { Page } from '../../../../shared/types'
 import { useUiStore } from '../../stores/ui'
 import { Badge } from '../ui/Badge'
 import { IconButton } from '../ui/IconButton'
+import { ENTER, EXIT } from '../ui/motion'
 import { StatusDot } from '../ui/StatusDot'
 import { NavItem } from './NavItem'
 import { SidebarAccount } from './SidebarAccount'
@@ -25,11 +27,17 @@ export const Sidebar = () => {
 
   return (
     <>
-      <div
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
         className="fixed inset-x-0 top-9 bottom-0 z-20 bg-scrim lg:hidden"
         onClick={() => setSidebarOpen(false)}
       />
-      <aside
+      <motion.aside
+        initial={{ x: '-110%' }}
+        animate={{ x: 0, transition: ENTER }}
+        exit={{ x: '-110%', transition: EXIT }}
         aria-label="Workspace navigation"
         className="fixed top-12 bottom-4 left-4 z-30 flex w-72 flex-col gap-3 overflow-y-auto rounded-md border border-outline-variant bg-card p-3"
       >
@@ -56,7 +64,7 @@ export const Sidebar = () => {
           ))}
         </nav>
         <SidebarAccount />
-      </aside>
+      </motion.aside>
     </>
   )
 }

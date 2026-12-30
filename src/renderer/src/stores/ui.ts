@@ -3,6 +3,7 @@ import type { Page, Platform } from '../../../shared/types'
 
 export type Dialog =
   | { type: 'add-tool' }
+  | { type: 'shortcuts' }
   | { type: 'add-mcp' }
   | { type: 'edit' | 'logs' | 'delete' | 'approve'; id: string }
 

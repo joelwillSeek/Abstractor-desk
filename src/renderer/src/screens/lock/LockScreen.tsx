@@ -1,6 +1,8 @@
+import { motion } from 'motion/react'
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Logo } from '../../components/ui/Logo'
+import { fadeUp } from '../../components/ui/motion'
 import { TextField } from '../../components/ui/TextField'
 import { useLock } from '../../queries/lock'
 
@@ -15,7 +17,7 @@ export const LockScreen = () => {
 
   return (
     <main className="flex flex-1 items-center justify-center p-4">
-      <form onSubmit={submit} className="flex w-72 flex-col items-center gap-4">
+      <motion.form {...fadeUp} onSubmit={submit} className="flex w-72 flex-col items-center gap-4">
         <Logo className="size-16" />
         <h2 className="font-headline text-headline-md">Abstractor is locked</h2>
         <TextField
@@ -33,7 +35,7 @@ export const LockScreen = () => {
         <p className="text-center text-body-sm text-on-surface-variant">
           Running tools and schedules continue while locked.
         </p>
-      </form>
+      </motion.form>
     </main>
   )
 }

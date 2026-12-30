@@ -1,4 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
+import { MotionConfig } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
 import type { LockState } from '../../../shared/types'
 import { queryClient } from '../queries/client'
@@ -32,9 +33,7 @@ const listenToMain = () => {
     }),
     window.api.tools.onStatus((statuses) => queryClient.setQueryData(keys.statuses, statuses)),
     window.api.sync.onChanged((state) => queryClient.setQueryData(keys.sync, state)),
-    window.api.window.onMaximizedChange((value) =>
-      queryClient.setQueryData(keys.maximized, value)
-    )
+    window.api.window.onMaximizedChange((value) => queryClient.setQueryData(keys.maximized, value))
   ]
   return () => stops.forEach((stop) => stop())
 }
@@ -42,5 +41,10 @@ const listenToMain = () => {
 export const AppProviders = ({ children }: { children: ReactNode }) => {
   useEffect(listenToMain, [])
   useEffect(() => void openStartPage(), [])
-  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  return (
+    <QueryClientProvider client={queryClient}>
+      {/* Honors the system's "reduce motion" setting. */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </QueryClientProvider>
+  )
 }

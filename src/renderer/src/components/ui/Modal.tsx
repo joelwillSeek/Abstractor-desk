@@ -1,5 +1,7 @@
+import { motion } from 'motion/react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { IconButton } from './IconButton'
+import { ENTER, EXIT } from './motion'
 
 interface Props {
   title: string
@@ -20,7 +22,10 @@ export const Modal = ({ title, description, onClose, children }: Props) => {
   }, [])
 
   return (
-    <dialog
+    <motion.dialog
+      initial={{ opacity: 0, scale: 0.96, y: 8 }}
+      animate={{ opacity: 1, scale: 1, y: 0, transition: ENTER }}
+      exit={{ opacity: 0, scale: 0.98, transition: EXIT }}
       ref={ref}
       aria-labelledby={titleId}
       // A second Escape can close the dialog without a cancel event.
@@ -41,6 +46,6 @@ export const Modal = ({ title, description, onClose, children }: Props) => {
         <IconButton icon="close" label="Close" onClick={onClose} />
       </div>
       <div className="flex flex-col gap-4 p-4">{children}</div>
-    </dialog>
+    </motion.dialog>
   )
 }

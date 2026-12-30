@@ -6,6 +6,8 @@ export interface MenuItem {
   label: string
   icon: string
   danger?: boolean
+  /** Shortcut shown beside the label. */
+  hint?: string
   onSelect: () => void
 }
 
@@ -13,12 +15,14 @@ interface Props {
   items: MenuItem[]
   /** Renders the button; spread the given props onto it. */
   trigger: (props: { popoverTarget: string }) => ReactElement
+  /** Menus sharing a group act as a menu bar: with one open, hovering another switches to it. */
+  group?: string
 }
 
-const WIDTH = 192
+const WIDTH = 240
 
 /** A native popover: Escape and outside clicks close it. */
-export const Menu = ({ items, trigger }: Props) => {
+export const Menu = ({ items, trigger, group }: Props) => {
   const id = useId()
   const anchor = useRef<HTMLSpanElement>(null)
 
@@ -31,12 +35,20 @@ export const Menu = ({ items, trigger }: Props) => {
     menu.style.left = `${Math.max(8, Math.min(rect.left, innerWidth - WIDTH - 8))}px`
   }
 
+  const switchToThis = () => {
+    const open = group && document.querySelector(`[data-menu-group="${group}"]:popover-open`)
+    // Opening one popover closes the other.
+    if (open && open.id !== id) document.getElementById(id)?.showPopover()
+  }
+
   return (
-    <span ref={anchor} className="app-no-drag inline-flex">
+    <span ref={anchor} onPointerEnter={switchToThis} className="app-no-drag inline-flex">
       {trigger({ popoverTarget: id })}
       <div
         id={id}
         popover="auto"
+        data-menu
+        data-menu-group={group}
         onBeforeToggle={(event) => {
           if (event.newState === 'open') place(event.currentTarget)
         }}
@@ -57,6 +69,7 @@ export const Menu = ({ items, trigger }: Props) => {
           >
             <Icon name={item.icon} className="text-[16px]" />
             {item.label}
+            {item.hint && <span className="ml-auto text-on-surface-variant">{item.hint}</span>}
           </button>
         ))}
       </div>

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -27,9 +28,11 @@ export const AutoRunPage = () => {
         <EmptyState message="Nothing is set to auto-run. Enable it from Add Tool or a row menu." />
       )}
       <ul className="divide-y divide-outline-variant">
-        {queued.map((tool) => (
-          <AutoRunItem key={tool.id} tool={tool} status={statuses[tool.id]} />
-        ))}
+        <AnimatePresence initial={false}>
+          {queued.map((tool) => (
+            <AutoRunItem key={tool.id} tool={tool} status={statuses[tool.id]} />
+          ))}
+        </AnimatePresence>
       </ul>
     </Card>
   )

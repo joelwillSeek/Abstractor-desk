@@ -30,8 +30,8 @@ export const Button = ({
   <button
     type={type}
     className={cn(
-      'inline-flex shrink-0 items-center justify-center gap-1 rounded-control border transition-colors duration-100',
-      'disabled:opacity-50',
+      'inline-flex shrink-0 items-center justify-center gap-1 rounded-control border transition-[color,background-color,scale] duration-100',
+      'disabled:opacity-50 enabled:active:scale-97 motion-reduce:active:scale-100',
       VARIANTS[variant],
       SIZES[size],
       className

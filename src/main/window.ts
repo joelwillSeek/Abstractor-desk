@@ -1,7 +1,8 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, Menu, nativeTheme, type BrowserWindowConstructorOptions } from 'electron'
+import { app, BrowserWindow, nativeTheme, type BrowserWindowConstructorOptions } from 'electron'
 import icon from '../../resources/icon.png?asset'
 import { CHANNELS } from '../shared/ipc'
+import { enableDevShortcuts, isDev, setAppMenu } from './browserFeatures'
 
 const TITLEBAR_HEIGHT = 36
 
@@ -19,7 +20,7 @@ const frameOptions = (): BrowserWindowConstructorOptions => {
 }
 
 export const createWindow = (shouldHide: () => boolean) => {
-  if (process.platform !== 'darwin') Menu.setApplicationMenu(null)
+  setAppMenu()
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -29,9 +30,13 @@ export const createWindow = (shouldHide: () => boolean) => {
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#141A21' : '#FAF9F5',
     ...frameOptions(),
-    webPreferences: { preload: join(__dirname, '../preload/index.js') }
+    webPreferences: {
+      preload: join(__dirname, '../preload/index.js'),
+      devTools: isDev
+    }
   })
   win.once('ready-to-show', () => win.show())
+  enableDevShortcuts(win)
 
   const sendMaximized = () => win.webContents.send(CHANNELS.windowMaximized, win.isMaximized())
   win.on('maximize', sendMaximized)

@@ -1,12 +1,15 @@
+import { AnimatePresence, motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import type { Page } from '../../shared/types'
 import { AppDialogs } from './AppDialogs'
+import { ShortcutListener } from './components/shortcuts/ShortcutListener'
 import { AppHeader } from './components/layout/AppHeader'
 import { Sidebar } from './components/layout/Sidebar'
 import { StatStrip } from './components/layout/StatStrip'
 import { TitleBar } from './components/layout/TitleBar'
 import { WindowMenus } from './components/layout/WindowMenus'
 import { cn } from './components/ui/cn'
+import { fadeUp } from './components/ui/motion'
 import { AutoRunPage } from './screens/auto-run/AutoRunPage'
 import { DrivePage } from './screens/drive/DrivePage'
 import { McpPage } from './screens/mcp-servers/McpPage'
@@ -35,15 +38,25 @@ export const Workspace = () => {
       <TitleBar>
         <WindowMenus />
       </TitleBar>
-      <div className={cn('flex-1 overflow-y-auto p-4 sm:p-8', sidebarOpen && 'lg:pl-80')}>
+      <div
+        className={cn(
+          'flex-1 overflow-y-auto p-4 transition-[padding] duration-200 sm:p-8',
+          sidebarOpen && 'lg:pl-80'
+        )}
+      >
         <main className="mx-auto flex max-w-6xl flex-col gap-4">
           <AppHeader />
           {settings.showStats && <StatStrip />}
-          <Screen />
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={page} className="flex flex-col gap-4" {...fadeUp}>
+              <Screen />
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
-      {sidebarOpen && <Sidebar />}
+      <AnimatePresence initial={false}>{sidebarOpen && <Sidebar />}</AnimatePresence>
       <AppDialogs />
+      <ShortcutListener />
     </>
   )
 }

@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -22,9 +23,11 @@ export const McpPage = () => {
       </PanelHeader>
       {servers.length === 0 && <EmptyState message="No MCP servers added yet." />}
       <ul className="divide-y divide-outline-variant">
-        {servers.map((tool) => (
-          <McpItem key={tool.id} tool={tool} status={statuses[tool.id]} />
-        ))}
+        <AnimatePresence initial={false}>
+          {servers.map((tool) => (
+            <McpItem key={tool.id} tool={tool} status={statuses[tool.id]} />
+          ))}
+        </AnimatePresence>
       </ul>
     </Card>
   )

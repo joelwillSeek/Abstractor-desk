@@ -19,6 +19,7 @@ Abstractor is a desktop launcher for developers. It saves local tools and MCP se
 | Packaging | electron-builder |
 | Data from the main process | TanStack Query |
 | Styling | Tailwind CSS v4 |
+| Animation | Motion (`motion/react`); CSS for native popovers |
 | Window | Custom title bar; closing hides to the tray |
 | Storage | JSON files in `userData` |
 | Sync | Google Drive API, called from the main process |
@@ -39,6 +40,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 - `src/renderer/src/stores/`: Zustand stores for UI state, one file per topic.
 - `src/renderer/src/styles/theme.css`: design tokens.
 - `resources/`: logo and icons.
+- `scripts/`: developer scripts run by `package.json`.
 - `out/`: build output. Never edit or commit it.
 
 ## Commands
@@ -47,8 +49,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 - `pnpm typecheck`: check types
 - `pnpm build`: typecheck, then build into `out/`
 - `pnpm start`: run the built app
-- `pnpm dist`: package an installer for this OS into `dist/`
-- `pnpm dist:linux`, `pnpm dist:win`, `pnpm dist:mac`: package for one platform; `dist:mac` needs macOS
+- `pnpm dist`: ask for the OS and format, then package into `dist/`; `pnpm dist linux deb` skips the questions
 
 ## Laws
 
@@ -127,6 +128,12 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 1. Colors, type and radii are tokens in `styles/theme.css`. No raw hex in components.
 2. Dark mode changes token values, so components do not use `dark:` classes.
+
+### Animation
+
+1. Take timing and presets from `components/ui/motion.ts`.
+2. Animate to show a change (enter, leave, move), and keep it under 200 ms.
+3. Respect the system's reduce-motion setting.
 
 ### Code
 
