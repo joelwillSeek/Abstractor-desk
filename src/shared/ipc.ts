@@ -1,6 +1,7 @@
 import type {
   LockState,
   LogRecord,
+  NetworkEntry,
   Settings,
   Statuses,
   SyncState,
@@ -8,13 +9,13 @@ import type {
   ToolView
 } from './types'
 
-export const CHANNELS = {
+/** Requests the page sends to main (`invoke` / `handle`). Each gets a reply. */
+export const TO_SYSTEM = {
   windowMinimize: 'window:minimize',
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',
   windowQuit: 'window:quit',
   windowIsMaximized: 'window:is-maximized',
-  windowMaximized: 'window:maximized',
   toolsList: 'tools:list',
   toolsSave: 'tools:save',
   toolsRemove: 'tools:remove',
@@ -26,8 +27,6 @@ export const CHANNELS = {
   toolsStartQueue: 'tools:start-queue',
   toolsStatuses: 'tools:statuses',
   toolsOpenPort: 'tools:open-port',
-  toolsChanged: 'tools:changed',
-  toolsStatus: 'tools:status',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   lockState: 'lock:state',
@@ -35,18 +34,31 @@ export const CHANNELS = {
   lockDisable: 'lock:disable',
   lockNow: 'lock:now',
   lockUnlock: 'lock:unlock',
-  lockChanged: 'lock:changed',
   syncState: 'sync:state',
   syncConnect: 'sync:connect',
   syncDisconnect: 'sync:disconnect',
   syncNow: 'sync:now',
-  syncChanged: 'sync:changed',
+  networkList: 'network:list',
+  networkClear: 'network:clear',
   logsRead: 'logs:read',
   logsClear: 'logs:clear',
   logsOpenFolder: 'logs:open-folder',
-  logsCopy: 'logs:copy',
+  logsCopy: 'logs:copy'
+} as const
+
+/** News main pushes to the page (`send` / `on`). No reply. */
+export const TO_RENDERER = {
+  windowMaximized: 'window:maximized',
+  toolsChanged: 'tools:changed',
+  toolsStatus: 'tools:status',
+  lockChanged: 'lock:changed',
+  syncChanged: 'sync:changed',
+  networkAdded: 'network:added',
   logsAppended: 'logs:appended'
 } as const
+
+export type SystemChannel = (typeof TO_SYSTEM)[keyof typeof TO_SYSTEM]
+export type RendererChannel = (typeof TO_RENDERER)[keyof typeof TO_RENDERER]
 
 export type Unsubscribe = () => void
 
@@ -102,6 +114,13 @@ export interface SyncApi {
   onChanged(callback: (state: SyncState) => void): Unsubscribe
 }
 
+/** Answered only in development builds. */
+export interface NetworkApi {
+  list(): Promise<NetworkEntry[]>
+  clear(): Promise<void>
+  onAdded(callback: (entry: NetworkEntry) => void): Unsubscribe
+}
+
 export interface LogsApi {
   read(toolId: string): Promise<LogRecord[]>
   clear(toolId: string): Promise<void>
@@ -116,5 +135,6 @@ export interface Api {
   settings: SettingsApi
   sync: SyncApi
   lock: LockApi
+  network: NetworkApi
   logs: LogsApi
 }

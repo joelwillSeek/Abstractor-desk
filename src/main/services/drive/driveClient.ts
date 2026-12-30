@@ -1,3 +1,5 @@
+import type { AxiosRequestConfig } from 'axios'
+import type { ApiClient } from '../network/apiClient'
 // The few Drive v3 requests sync needs, all inside My Drive/Abstractor/.
 const API = 'https://www.googleapis.com/drive/v3'
 const UPLOAD = 'https://www.googleapis.com/upload/drive/v3'
@@ -6,13 +8,10 @@ const FOLDER_TYPE = 'application/vnd.google-apps.folder'
 export const FOLDER_NAME = 'Abstractor'
 export const FILE_NAME = 'abstractor.json'
 
-export const createDriveClient = (accessToken: () => Promise<string>) => {
-  const request = async (url: string, init: RequestInit = {}) => {
-    const headers = new Headers(init.headers)
-    headers.set('authorization', `Bearer ${await accessToken()}`)
-    const response = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(30_000) })
-    if (!response.ok) throw new Error(`Google Drive request failed (${response.status})`)
-    return response
+export const createDriveClient = (http: ApiClient, accessToken: () => Promise<string>) => {
+  const request = async <T>(config: AxiosRequestConfig) => {
+    const headers = { ...config.headers, authorization: `Bearer ${await accessToken()}` }
+    return (await http.request<T>({ ...config, headers })).data
   }
 
   /** The oldest match, so every device picks the same one. */
@@ -22,27 +21,24 @@ export const createDriveClient = (accessToken: () => Promise<string>) => {
       orderBy: 'createdTime',
       fields: 'files(id)'
     })
-    const body = (await (await request(`${API}/files?${params}`)).json()) as {
-      files: { id: string }[]
-    }
+    const body = await request<{ files: { id: string }[] }>({ url: `${API}/files?${params}` })
     return body.files[0]?.id ?? null
   }
 
   const create = async (metadata: object): Promise<string> => {
-    const response = await request(`${API}/files?fields=id`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(metadata)
+    const body = await request<{ id: string }>({
+      method: 'post',
+      url: `${API}/files?fields=id`,
+      data: metadata
     })
-    return ((await response.json()) as { id: string }).id
+    return body.id
   }
 
   return {
     async account() {
-      const response = await request(`${API}/about?fields=user(displayName,emailAddress)`)
-      const { user } = (await response.json()) as {
-        user: { displayName: string; emailAddress: string }
-      }
+      const { user } = await request<{ user: { displayName: string; emailAddress: string } }>({
+        url: `${API}/about?fields=user(displayName,emailAddress)`
+      })
       return { name: user.displayName, email: user.emailAddress }
     },
 
@@ -54,15 +50,21 @@ export const createDriveClient = (accessToken: () => Promise<string>) => {
       if (!id) {
         return { id: await create({ name: FILE_NAME, parents: [folderId] }), content: null }
       }
-      const body = await (await request(`${API}/files/${id}?alt=media`)).text()
+      // Kept as text, so an unreadable file is reported instead of silently replaced.
+      const body = await request<string>({
+        url: `${API}/files/${id}?alt=media`,
+        responseType: 'text',
+        transformResponse: (data) => data
+      })
       return { id, content: body ? JSON.parse(body) : null }
     },
 
     async write(id: string, content: unknown) {
-      await request(`${UPLOAD}/files/${id}?uploadType=media`, {
-        method: 'PATCH',
+      await request({
+        method: 'patch',
+        url: `${UPLOAD}/files/${id}?uploadType=media`,
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(content, null, 2)
+        data: JSON.stringify(content, null, 2)
       })
     }
   }

@@ -60,13 +60,16 @@ export type Theme = (typeof THEMES)[number]
 export const ACCENTS = ['slate', 'teal', 'indigo', 'rose'] as const
 export type Accent = (typeof ACCENTS)[number]
 export const PAGES = ['quick-launch', 'auto-run', 'mcp', 'drive', 'settings'] as const
-export type Page = (typeof PAGES)[number]
+/** Pages the app can open on. */
+export type StartPage = (typeof PAGES)[number]
+/** 'network' exists only in development. */
+export type Page = StartPage | 'network'
 export const AUTO_LOCK_MINUTES = [0, 1, 5, 15, 30] as const
 
 export interface Settings {
   theme: Theme
   accent: Accent
-  startPage: Page
+  startPage: StartPage
   showStats: boolean
   animations: boolean
   /** Minutes without input before the app locks. 0 means never. */
@@ -113,4 +116,21 @@ export interface SyncState {
   error: string | null
   /** False when the sign-in cannot be stored safely and is lost on restart. */
   remembered: boolean
+}
+
+/** One HTTP call, for the development network log. Secrets are already removed. */
+export interface NetworkEntry {
+  id: string
+  time: string
+  method: string
+  url: string
+  query: string
+  requestHeaders: string
+  requestBody: string
+  /** Null when no response arrived. */
+  status: number | null
+  durationMs: number
+  responseHeaders: string
+  responseBody: string
+  error: string | null
 }

@@ -8,9 +8,7 @@ export const isDev = import.meta.env.DEV
 export const setAppMenu = () => {
   // macOS needs a menu for Quit and for copy and paste to work.
   const mac = [{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }] as const
-  Menu.setApplicationMenu(
-    process.platform === 'darwin' ? Menu.buildFromTemplate([...mac]) : null
-  )
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([...mac]) : null)
 }
 
 /** In development, F12 or Ctrl/Cmd+Shift+I opens the developer tools. */

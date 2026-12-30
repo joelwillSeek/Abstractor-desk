@@ -3,6 +3,7 @@ import type { Services } from '../services'
 import { createHandle } from './handle'
 import { registerLockHandlers } from './lock'
 import { registerLogHandlers } from './logs'
+import { registerNetworkHandlers } from './network'
 import { registerSettingsHandlers } from './settings'
 import { registerSyncHandlers } from './sync'
 import { registerToolHandlers } from './tools'
@@ -10,7 +11,7 @@ import { registerWindowHandlers } from './window'
 
 /** Connects every request from the page to the service that answers it. */
 export const registerIpc = (win: () => BrowserWindow, services: Services) => {
-  const { log, sync, store, runner, actions, settings, lock } = services
+  const { log, sync, store, runner, actions, settings, lock, networkLog } = services
   const handle = createHandle(win, lock.isLocked)
 
   registerWindowHandlers(handle, win)
@@ -19,4 +20,5 @@ export const registerIpc = (win: () => BrowserWindow, services: Services) => {
   registerLogHandlers(handle, log)
   registerSettingsHandlers(handle, settings)
   registerLockHandlers(handle, lock)
+  if (import.meta.env.DEV) registerNetworkHandlers(handle, networkLog)
 }

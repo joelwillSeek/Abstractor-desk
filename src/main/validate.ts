@@ -131,6 +131,13 @@ const parseShortcuts = (value: unknown): Shortcuts => {
   return Object.fromEntries(entries) as Shortcuts
 }
 
+export const parseApprovals = (value: unknown): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(record(value, 'approvals')).filter(
+      (entry): entry is [string, string] => typeof entry[1] === 'string'
+    )
+  )
+
 /** Missing values get their default, so files from older versions still load. */
 export const parseSettings = (value: unknown): Settings => {
   const source = { ...DEFAULT_SETTINGS, ...record(value, 'settings') }

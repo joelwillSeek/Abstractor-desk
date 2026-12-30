@@ -22,7 +22,8 @@ export const Sidebar = () => {
     { id: 'auto-run', label: 'Auto Run', icon: 'bolt', count: queued.length },
     { id: 'mcp', label: 'MCP Servers', icon: 'hub', count: servers.length },
     { id: 'drive', label: 'Google Drive', icon: 'add_to_drive' },
-    { id: 'settings', label: 'Settings', icon: 'settings' }
+    { id: 'settings', label: 'Settings', icon: 'settings' },
+    ...(import.meta.env.DEV ? [{ id: 'network' as const, label: 'Network', icon: 'lan' }] : [])
   ]
 
   return (

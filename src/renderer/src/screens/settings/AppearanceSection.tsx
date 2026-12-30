@@ -1,4 +1,4 @@
-import { ACCENTS, THEMES, type Page } from '../../../../shared/types'
+import { ACCENTS, THEMES, type StartPage } from '../../../../shared/types'
 import { Card } from '../../components/ui/Card'
 import { Checkbox } from '../../components/ui/Checkbox'
 import { PanelHeader } from '../../components/ui/PanelHeader'
@@ -6,7 +6,7 @@ import { SegmentedControl } from '../../components/ui/SegmentedControl'
 import { SelectField } from '../../components/ui/SelectField'
 import { useSettings } from '../../queries/settings'
 
-const PAGE_LABELS: Record<Page, string> = {
+const PAGE_LABELS: Record<StartPage, string> = {
   'quick-launch': 'Quick Launch',
   'auto-run': 'Auto Run',
   mcp: 'MCP Servers',
@@ -43,7 +43,7 @@ export const AppearanceSection = () => {
           label="Open on"
           className="w-60"
           value={settings.startPage}
-          onChange={(event) => update({ startPage: event.target.value as Page })}
+          onChange={(event) => update({ startPage: event.target.value as StartPage })}
         >
           {Object.entries(PAGE_LABELS).map(([value, label]) => (
             <option key={value} value={value}>

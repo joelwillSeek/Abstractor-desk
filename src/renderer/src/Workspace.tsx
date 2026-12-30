@@ -13,6 +13,7 @@ import { fadeUp } from './components/ui/motion'
 import { AutoRunPage } from './screens/auto-run/AutoRunPage'
 import { DrivePage } from './screens/drive/DrivePage'
 import { McpPage } from './screens/mcp-servers/McpPage'
+import { NetworkPage } from './screens/network/NetworkPage'
 import { QuickLaunchPage } from './screens/quick-launch/QuickLaunchPage'
 import { SettingsPage } from './screens/settings/SettingsPage'
 import { useSettings } from './queries/settings'
@@ -23,7 +24,9 @@ const SCREENS: Record<Page, () => ReactNode> = {
   'auto-run': AutoRunPage,
   mcp: McpPage,
   drive: DrivePage,
-  settings: SettingsPage
+  settings: SettingsPage,
+  // Left out of built apps.
+  network: import.meta.env.DEV ? NetworkPage : () => null
 }
 
 /** The unlocked app. */

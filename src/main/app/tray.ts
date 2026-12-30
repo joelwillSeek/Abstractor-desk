@@ -1,5 +1,5 @@
 import { Menu, nativeImage, Tray } from 'electron'
-import trayIcon from '../../resources/tray.png?asset'
+import trayIcon from '../../../resources/tray.png?asset'
 
 export const createTray = (show: () => void, quit: () => void) => {
   const image = nativeImage.createFromPath(trayIcon)

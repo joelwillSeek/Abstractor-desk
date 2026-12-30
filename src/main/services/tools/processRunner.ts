@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { ChildProcess } from 'node:child_process'
-import { isEndpoint } from '../../shared/platform'
-import type { Platform, RunTrigger, Statuses, Tool, ToolStatus } from '../../shared/types'
+import { isEndpoint } from '../../../shared/platform'
+import type { Platform, RunTrigger, Statuses, Tool, ToolStatus } from '../../../shared/types'
 import type { ActivityLog } from './activityLog'
 import { isPortOpen } from './portProbe'
 import { killTree, readLines, spawnCommand } from './shell'
@@ -149,7 +149,8 @@ export const createProcessRunner = ({ platform, log, tools, isApproved, onStatus
     stop,
     statuses,
     probe,
-    isRunning: (tool: Tool) => statusOf(tool).state !== 'stopped' && statusOf(tool).state !== 'failed',
+    isRunning: (tool: Tool) =>
+      statusOf(tool).state !== 'stopped' && statusOf(tool).state !== 'failed',
     async stopAll() {
       const active = tools().filter(
         (tool) => runs.has(tool.id) || (statusOf(tool).state === 'running' && stopCommand(tool))

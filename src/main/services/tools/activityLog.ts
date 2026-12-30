@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { LogRecord } from '../../shared/types'
+import type { LogRecord } from '../../../shared/types'
 
 const MAX_BYTES = 5 * 1024 * 1024
 const KEEP_BYTES = 4 * 1024 * 1024

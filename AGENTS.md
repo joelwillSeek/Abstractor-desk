@@ -19,6 +19,7 @@ Abstractor is a desktop launcher for developers. It saves local tools and MCP se
 | Packaging | electron-builder |
 | Data from the main process | TanStack Query |
 | Styling | Tailwind CSS v4 |
+| HTTP client | Axios, in the main process only |
 | Animation | Motion (`motion/react`); CSS for native popovers |
 | Window | Custom title bar; closing hides to the tray |
 | Storage | JSON files in `userData` |
@@ -29,7 +30,8 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 ## Structure
 
 - `src/shared/`: types, the IPC channel list and presets. No Node.js, Electron or React imports.
-- `src/main/`: main process. `ipc/` holds handlers, `services/` does OS work, `services/drive/` does sync.
+- `src/main/`: main process. `app/` holds the window, tray and hardening, `ipc/` the handlers.
+- `src/main/services/`: one folder per part (`tools/`, `drive/`, `lock/`, `storage/`, `network/`), each set up by its `index.ts`.
 - `src/preload/`: the bridge. `api/` has one file per domain of `window.api`.
 - `src/renderer/src/components/ui/`: generic components with no store or query access.
 - `src/renderer/src/components/layout/`: the app frame.
@@ -68,12 +70,24 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 3. Values are copied into the built app as plain text, so anyone with the app can read them. No prefix makes a value secret. Real secrets belong on a server.
 4. When adding a variable, list its name with a fake value in `.env.example`.
 
+### Storage
+
+1. Every file in `userData` is declared in `src/main/services/storage/storage.ts`. Services receive the file they need and never build a data path.
+2. Secrets are encrypted with the system keychain (`safeStorage`) before they are written.
+
+### HTTP
+
+1. Every request goes through the client from `services/network/apiClient.ts`. Do not call `fetch` or a bare `axios`.
+2. The renderer makes no HTTP requests. It asks main through `window.api`.
+3. The network log and its page exist only under `pnpm dev`, and are never written to disk.
+4. Add the name of any new secret header or field to `services/network/redact.ts`, so it is hidden.
+
 ### SOLID
 
 1. Single responsibility: one component, hook, store or service per file, with one reason to change. UI draws, stores hold state, main-process services do OS work.
 2. Open/closed: extend through `variant` props, `children` and lookup tables, not new `if` chains in shared components.
 3. Liskov: wrappers accept the props of the element they wrap (`ComponentProps<'button'>`) and behave like it.
-4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `logs`).
+4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `network`, `logs`).
 5. Dependency inversion: components depend on query hooks, stores and typed contracts in `src/shared/`, never on IPC. Services receive dependencies (file path, callbacks) as arguments.
 
 ### State
@@ -108,7 +122,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 ### Electron
 
-1. Keep one typed IPC channel list in `src/shared/`: `invoke`/`handle` for requests, events for pushes.
+1. IPC channels live in `src/shared/ipc.ts`: `TO_SYSTEM` for requests from the page (`invoke`/`handle`), `TO_RENDERER` for pushes from main (`send`/`on`).
 2. Check the sender of every IPC message and validate every argument.
 3. Deny new windows, navigation and permission requests.
 4. The renderer never passes a command to run or a URL to open. It passes a tool id and main looks up the rest.

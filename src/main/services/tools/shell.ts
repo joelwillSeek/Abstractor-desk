@@ -40,7 +40,10 @@ export const killTree = async (child: ChildProcess) => {
 }
 
 /** Calls `onLine` once per line of output. */
-export const readLines = (child: ChildProcess, onLine: (type: 'stdout' | 'stderr', line: string) => void) => {
+export const readLines = (
+  child: ChildProcess,
+  onLine: (type: 'stdout' | 'stderr', line: string) => void
+) => {
   for (const type of ['stdout', 'stderr'] as const) {
     let rest = ''
     child[type]?.setEncoding('utf8').on('data', (chunk: string) => {

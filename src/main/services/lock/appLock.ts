@@ -1,7 +1,7 @@
 import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
-import { readFile, rename, rm, writeFile } from 'node:fs/promises'
-import type { LockState } from '../../shared/types'
+import type { LockState } from '../../../shared/types'
 import type { Keychain } from './keychain'
+import type { Storage } from '../storage/storage'
 
 const WRONG_DELAY_MS = 1000
 
@@ -17,20 +17,12 @@ const hash = (password: string, salt: Buffer) =>
 
 /** Only a salted hash of the password is stored, encrypted by the keychain when there is one. */
 export const createAppLock = async (
-  path: string,
+  file: Storage['lock'],
   keychain: Keychain,
   onChange: (state: LockState) => void
 ) => {
-  const readStored = async (): Promise<Stored | null> => {
-    try {
-      return JSON.parse(await readFile(path, 'utf8')) as Stored
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null
-      throw error
-    }
-  }
-
-  let stored = await readStored()
+  const saved = await file.read()
+  let stored: Stored | null = saved ? (JSON.parse(saved.toString('utf8')) as Stored) : null
   const secureStore = await keychain.available()
   let locked = stored !== null
   let checking = false
@@ -71,15 +63,14 @@ export const createAppLock = async (
       const encrypted = await keychain.available()
       const data = encrypted ? await keychain.encrypt(text) : Buffer.from(text)
       const value = { encrypted, data: data.toString('base64') }
-      await writeFile(`${path}.tmp`, JSON.stringify(value), { mode: 0o600 })
-      await rename(`${path}.tmp`, path)
+      await file.write(JSON.stringify(value))
       stored = value
       changed()
     },
 
     async disable(current: string) {
       await verify(current)
-      await rm(path, { force: true })
+      await file.remove()
       stored = null
       changed()
     },

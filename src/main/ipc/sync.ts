@@ -1,10 +1,10 @@
-import { CHANNELS } from '../../shared/ipc'
+import { TO_SYSTEM } from '../../shared/ipc'
 import type { SyncEngine } from '../services/drive/syncEngine'
 import type { Handle } from './handle'
 
 export const registerSyncHandlers = (handle: Handle, sync: SyncEngine) => {
-  handle(CHANNELS.syncState, () => sync.state())
-  handle(CHANNELS.syncConnect, () => sync.connect())
-  handle(CHANNELS.syncDisconnect, () => sync.disconnect())
-  handle(CHANNELS.syncNow, () => sync.now())
+  handle(TO_SYSTEM.syncState, () => sync.state())
+  handle(TO_SYSTEM.syncConnect, () => sync.connect())
+  handle(TO_SYSTEM.syncDisconnect, () => sync.disconnect())
+  handle(TO_SYSTEM.syncNow, () => sync.now())
 }

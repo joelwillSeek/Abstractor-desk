@@ -1,9 +1,9 @@
 import { app, type BrowserWindow, type Tray } from 'electron'
 import { registerIpc } from './ipc/register'
-import { hardenApp } from './security'
+import { hardenApp } from './app/security'
 import { createServices } from './services'
-import { createTray } from './tray'
-import { createWindow } from './window'
+import { createTray } from './app/tray'
+import { createWindow } from './app/window'
 
 let win: BrowserWindow
 let quitting = false

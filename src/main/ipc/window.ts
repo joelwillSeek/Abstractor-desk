@@ -1,13 +1,13 @@
 import { app, type BrowserWindow } from 'electron'
-import { CHANNELS } from '../../shared/ipc'
+import { TO_SYSTEM } from '../../shared/ipc'
 import type { Handle } from './handle'
 
 export const registerWindowHandlers = (handle: Handle, win: () => BrowserWindow) => {
-  handle(CHANNELS.windowMinimize, () => win().minimize())
-  handle(CHANNELS.windowToggleMaximize, () =>
+  handle(TO_SYSTEM.windowMinimize, () => win().minimize())
+  handle(TO_SYSTEM.windowToggleMaximize, () =>
     win().isMaximized() ? win().unmaximize() : win().maximize()
   )
-  handle(CHANNELS.windowClose, () => win().close())
-  handle(CHANNELS.windowQuit, () => app.quit())
-  handle(CHANNELS.windowIsMaximized, () => win().isMaximized())
+  handle(TO_SYSTEM.windowClose, () => win().close())
+  handle(TO_SYSTEM.windowQuit, () => app.quit())
+  handle(TO_SYSTEM.windowIsMaximized, () => win().isMaximized())
 }

@@ -1,13 +1,13 @@
 import { ipcRenderer } from 'electron'
-import { CHANNELS, type WindowApi } from '../../shared/ipc'
+import { TO_RENDERER, TO_SYSTEM, type WindowApi } from '../../shared/ipc'
 import { subscribe } from './subscribe'
 
 export const windowApi: WindowApi = {
   os: process.platform,
-  minimize: () => ipcRenderer.invoke(CHANNELS.windowMinimize),
-  toggleMaximize: () => ipcRenderer.invoke(CHANNELS.windowToggleMaximize),
-  close: () => ipcRenderer.invoke(CHANNELS.windowClose),
-  quit: () => ipcRenderer.invoke(CHANNELS.windowQuit),
-  isMaximized: () => ipcRenderer.invoke(CHANNELS.windowIsMaximized),
-  onMaximizedChange: (callback) => subscribe(CHANNELS.windowMaximized, callback)
+  minimize: () => ipcRenderer.invoke(TO_SYSTEM.windowMinimize),
+  toggleMaximize: () => ipcRenderer.invoke(TO_SYSTEM.windowToggleMaximize),
+  close: () => ipcRenderer.invoke(TO_SYSTEM.windowClose),
+  quit: () => ipcRenderer.invoke(TO_SYSTEM.windowQuit),
+  isMaximized: () => ipcRenderer.invoke(TO_SYSTEM.windowIsMaximized),
+  onMaximizedChange: (callback) => subscribe(TO_RENDERER.windowMaximized, callback)
 }

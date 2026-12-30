@@ -4,6 +4,7 @@ export const keys = {
   sync: ['sync'] as const,
   settings: ['settings'] as const,
   lock: ['lock'] as const,
+  network: ['network'] as const,
   maximized: ['maximized'] as const,
   logs: (toolId: string) => ['logs', toolId] as const
 }

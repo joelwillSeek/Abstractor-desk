@@ -1,7 +1,7 @@
 import { ipcRenderer } from 'electron'
-import { CHANNELS, type SettingsApi } from '../../shared/ipc'
+import { TO_SYSTEM, type SettingsApi } from '../../shared/ipc'
 
 export const settingsApi: SettingsApi = {
-  get: () => ipcRenderer.invoke(CHANNELS.settingsGet),
-  set: (settings) => ipcRenderer.invoke(CHANNELS.settingsSet, settings)
+  get: () => ipcRenderer.invoke(TO_SYSTEM.settingsGet),
+  set: (settings) => ipcRenderer.invoke(TO_SYSTEM.settingsSet, settings)
 }

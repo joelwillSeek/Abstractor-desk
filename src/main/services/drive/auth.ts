@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import type { ApiClient } from '../network/apiClient'
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -21,22 +22,28 @@ export interface Tokens {
 
 export class SignInExpired extends Error {}
 
-const requestToken = async (client: Client, params: Record<string, string>) => {
-  const response = await fetch(TOKEN_URL, {
-    method: 'POST',
-    body: new URLSearchParams({ client_id: client.id, client_secret: client.secret, ...params }),
-    signal: AbortSignal.timeout(20_000)
-  })
-  const body = (await response.json()) as Record<string, string>
-  if (body.error === 'invalid_grant') {
+const requestToken = async (http: ApiClient, client: Client, params: Record<string, string>) => {
+  const { data, status } = await http.post<Record<string, string>>(
+    TOKEN_URL,
+    new URLSearchParams({ client_id: client.id, client_secret: client.secret, ...params }),
+    // Google explains failures in the body, so no status is thrown here.
+    { timeout: 20_000, validateStatus: () => true }
+  )
+  if (data.error === 'invalid_grant') {
     throw new SignInExpired('Your Google sign-in expired. Connect again.')
   }
-  if (!response.ok) throw new Error(`Google sign-in failed: ${body.error_description ?? body.error}`)
-  return body
+  if (status !== 200) {
+    throw new Error(`Google sign-in failed: ${data.error_description ?? data.error}`)
+  }
+  return data
 }
 
-export const refresh = async (client: Client, refreshToken: string): Promise<Tokens> => {
-  const body = await requestToken(client, {
+export const refresh = async (
+  http: ApiClient,
+  client: Client,
+  refreshToken: string
+): Promise<Tokens> => {
+  const body = await requestToken(http, client, {
     grant_type: 'refresh_token',
     refresh_token: refreshToken
   })
@@ -47,8 +54,8 @@ export const refresh = async (client: Client, refreshToken: string): Promise<Tok
   }
 }
 
-export const revoke = (token: string) =>
-  fetch(REVOKE_URL, { method: 'POST', body: new URLSearchParams({ token }) }).catch(() => undefined)
+export const revoke = (http: ApiClient, token: string) =>
+  http.post(REVOKE_URL, new URLSearchParams({ token })).catch(() => undefined)
 
 const waitForCode = (state: string, open: (redirectUri: string) => Promise<void>) =>
   new Promise<{ code: string; redirectUri: string }>((resolve, reject) => {
@@ -80,6 +87,7 @@ const waitForCode = (state: string, open: (redirectUri: string) => Promise<void>
   })
 
 export const signIn = async (
+  http: ApiClient,
   client: Client,
   openBrowser: (url: string) => Promise<void>
 ): Promise<Tokens> => {
@@ -99,7 +107,7 @@ export const signIn = async (
     })
     return openBrowser(`${AUTH_URL}?${query}`)
   })
-  const body = await requestToken(client, {
+  const body = await requestToken(http, client, {
     grant_type: 'authorization_code',
     code,
     code_verifier: verifier,

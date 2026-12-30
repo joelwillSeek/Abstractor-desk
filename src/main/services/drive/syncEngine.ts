@@ -1,6 +1,7 @@
+import type { ApiClient } from '../network/apiClient'
 import type { SyncState } from '../../../shared/types'
 import { parseToolData } from '../../validate'
-import type { ToolStore } from '../toolStore'
+import type { ToolStore } from '../tools/toolStore'
 import { SignInExpired } from './auth'
 import { createDriveClient } from './driveClient'
 import { mergeData } from './merge'
@@ -10,11 +11,12 @@ const EVERY_MS = 5 * 60_000
 const DEBOUNCE_MS = 5_000
 
 export const createSyncEngine = (
+  http: ApiClient,
   session: Session,
   store: () => ToolStore,
   onState: (state: SyncState) => void
 ) => {
-  const drive = createDriveClient(session.accessToken)
+  const drive = createDriveClient(http, session.accessToken)
   let state: SyncState = {
     configured: session.configured,
     connected: false,
@@ -54,7 +56,10 @@ export const createSyncEngine = (
       update({ lastSyncedAt: new Date().toISOString() })
     } catch (error) {
       if (error instanceof SignInExpired) await session.clear()
-      update({ error: (error as Error).message, account: session.isSignedIn() ? state.account : null })
+      update({
+        error: (error as Error).message,
+        account: session.isSignedIn() ? state.account : null
+      })
     } finally {
       running = null
       update({ syncing: false })

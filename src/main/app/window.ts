@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, nativeTheme, type BrowserWindowConstructorOptions } from 'electron'
-import icon from '../../resources/icon.png?asset'
-import { CHANNELS } from '../shared/ipc'
+import icon from '../../../resources/icon.png?asset'
+import { TO_RENDERER } from '../../shared/ipc'
 import { enableDevShortcuts, isDev, setAppMenu } from './browserFeatures'
 
 const TITLEBAR_HEIGHT = 36
@@ -38,7 +38,7 @@ export const createWindow = (shouldHide: () => boolean) => {
   win.once('ready-to-show', () => win.show())
   enableDevShortcuts(win)
 
-  const sendMaximized = () => win.webContents.send(CHANNELS.windowMaximized, win.isMaximized())
+  const sendMaximized = () => win.webContents.send(TO_RENDERER.windowMaximized, win.isMaximized())
   win.on('maximize', sendMaximized)
   win.on('unmaximize', sendMaximized)
 

@@ -1,4 +1,4 @@
-import type { Schedule, Tool } from '../../shared/types'
+import type { Schedule, Tool } from '../../../shared/types'
 
 const pad = (value: number) => String(value).padStart(2, '0')
 export const localDate = (now: Date) =>

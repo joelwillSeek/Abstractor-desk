@@ -2,6 +2,7 @@ import { contextBridge } from 'electron'
 import type { Api } from '../shared/ipc'
 import { lockApi } from './api/lock'
 import { logsApi } from './api/logs'
+import { networkApi } from './api/network'
 import { settingsApi } from './api/settings'
 import { syncApi } from './api/sync'
 import { toolsApi } from './api/tools'
@@ -14,6 +15,7 @@ const api: Api = {
   settings: settingsApi,
   sync: syncApi,
   lock: lockApi,
+  network: networkApi,
   logs: logsApi
 }
 
