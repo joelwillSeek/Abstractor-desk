@@ -15,7 +15,8 @@ Abstractor is a desktop launcher for developers. It saves local tools and MCP se
 | Build and dev server | electron-vite |
 | UI | React function components |
 | Shared UI state | Zustand |
-| Package manager | npm |
+| Package manager | pnpm |
+| Packaging | electron-builder |
 | Data from the main process | TanStack Query |
 | Styling | Tailwind CSS v4 |
 | Window | Custom title bar; closing hides to the tray |
@@ -42,10 +43,11 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 ## Commands
 
-- `npm run dev`: run with hot reload
-- `npm run typecheck`: check types
-- `npm run build`: typecheck, then build into `out/`
-- `npm start`: run the built app
+- `pnpm dev`: run with hot reload
+- `pnpm typecheck`: check types
+- `pnpm build`: typecheck, then build into `out/`
+- `pnpm start`: run the built app
+- `pnpm dist`: package an installer for this OS into `dist/`
 
 ## Laws
 
@@ -118,7 +120,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 1. Keep preload sandboxed: CommonJS output, `preload.build.externalizeDeps: false`, and no `"type": "module"` in `package.json`.
 2. Load main-process files with `?asset` imports, not hand-built paths.
 3. Renderer packages are bundled at build time. No CDNs; fonts and icons are local.
-4. `npm run dev` watches main and preload (`electron-vite dev -w`).
+4. `pnpm dev` watches main and preload (`electron-vite dev -w`).
 
 ### Styling
 
@@ -129,5 +131,5 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 1. Do not use `any`. Fix type errors instead of silencing them.
 2. Keep changes small and limited to the request.
-3. Run `npm run build` before calling work finished, and report failures honestly.
+3. Run `pnpm build` before calling work finished, and report failures honestly.
 4. Commit or push only when the owner asks.

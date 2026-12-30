@@ -7,7 +7,8 @@
     "dev": "electron-vite dev -w",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit",
-    "build": "npm run typecheck && electron-vite build"
+    "build": "pnpm typecheck && electron-vite build",
+    "dist": "pnpm build && electron-builder --publish never"
   },
   "repository": {
     "type": "git",
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "material-symbols": "^0.51.0",
     "react": "^19.3.1",

@@ -1,0 +1,3 @@
+# Install scripts pnpm may run. electron-winstaller is only for Squirrel installers, which we do not build.
+allowBuilds:
+  electron-winstaller: false
