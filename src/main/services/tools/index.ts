@@ -5,9 +5,9 @@ import type { AppLock } from '../lock/appLock'
 import type { PageSender } from '../pageSender'
 import type { Storage } from '../storage/storage'
 import { createActivityLog } from './activityLog'
-import { createProcessRunner, type ProcessRunner } from './processRunner'
+import { ProcessRunner } from './processRunner'
 import { createToolActions } from './toolActions'
-import { createToolStore } from './toolStore'
+import { ToolStore } from './toolStore'
 
 export const createTools = async (
   storage: Storage,
@@ -24,7 +24,7 @@ export const createTools = async (
   const log = createActivityLog(storage.logsFolder, (toolId, records) =>
     send(TO_RENDERER.logsAppended, toolId, records)
   )
-  const store = await createToolStore(storage, {
+  const store = await ToolStore.open(storage, {
     onChange: () => {
       send(TO_RENDERER.toolsChanged)
       void runner?.probe()
@@ -32,7 +32,7 @@ export const createTools = async (
     onLocalChange: () => drive.sync.scheduleSoon()
   })
   drive.attach(store)
-  runner = createProcessRunner({
+  runner = new ProcessRunner({
     platform: toPlatform(process.platform),
     log,
     tools: () => store.list(),
