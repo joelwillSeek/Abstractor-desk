@@ -48,6 +48,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 - `pnpm build`: typecheck, then build into `out/`
 - `pnpm start`: run the built app
 - `pnpm dist`: package an installer for this OS into `dist/`
+- `pnpm dist:linux`, `pnpm dist:win`, `pnpm dist:mac`: package for one platform; `dist:mac` needs macOS
 
 ## Laws
 

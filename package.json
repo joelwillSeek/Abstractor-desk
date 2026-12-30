@@ -8,7 +8,10 @@
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit",
     "build": "pnpm typecheck && electron-vite build",
-    "dist": "pnpm build && electron-builder --publish never"
+    "dist": "pnpm build && electron-builder --publish never",
+    "dist:linux": "pnpm dist --linux",
+    "dist:win": "pnpm dist --win",
+    "dist:mac": "pnpm dist --mac"
   },
   "repository": {
     "type": "git",
