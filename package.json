@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "description": "Desktop launcher for local tools and MCP servers",
   "main": "./out/main/index.js",
+  "desktopName": "abstractor.desktop",
   "packageManager": "pnpm@12.31.0",
   "scripts": {
     "postinstall": "install-electron",
@@ -44,5 +45,32 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "zustand": "^5.1.1"
+  },
+  "build": {
+    "appId": "com.abstractor.app",
+    "productName": "Abstractor",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "files": [
+      "out/**",
+      "package.json"
+    ],
+    "linux": {
+      "target": "AppImage",
+      "category": "Development",
+      "syncDesktopName": true,
+      "icon": "resources/icons"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "resources/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools",
+      "icon": "resources/icon.png"
+    }
   }
 }
