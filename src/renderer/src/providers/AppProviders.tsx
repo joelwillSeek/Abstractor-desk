@@ -6,6 +6,7 @@ import { queryClient } from '../queries/client'
 import { keys } from '../queries/keys'
 import { useToastStore } from '../stores/toast'
 import { useUiStore } from '../stores/ui'
+import { applyFontSizes } from './fontSizes'
 
 const onLock = (state: LockState) => {
   queryClient.setQueryData(keys.lock, state)
@@ -54,6 +55,7 @@ const listenToMain = () => {
 export const AppProviders = ({ children }: { children: ReactNode }) => {
   useEffect(listenToMain, [])
   useEffect(() => void openStartPage(), [])
+  useEffect(() => void window.api.window.fontSizes().then(applyFontSizes), [])
   return (
     <QueryClientProvider client={queryClient}>
       {/* Honors the system's "reduce motion" setting. */}

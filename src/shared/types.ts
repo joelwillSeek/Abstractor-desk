@@ -81,8 +81,8 @@ export interface Settings {
   checkUpdates: boolean
   /** The GitHub repository whose releases are checked, as `owner/name`. */
   updateRepo: string
-  /** Use the system's title bar and window buttons instead of the app's own. */
-  nativeTitleBar: boolean
+  /** Draw the app's own title bar. Off by default: the system's looks at home. */
+  customTitleBar: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -96,7 +96,7 @@ export const DEFAULT_SETTINGS: Settings = {
   seenShortcuts: false,
   checkUpdates: true,
   updateRepo: 'joelwillSeek/Abstractor-desk',
-  nativeTitleBar: false
+  customTitleBar: false
 }
 
 /** Settings as they are saved and synced, with the time of the last change. */
@@ -106,7 +106,7 @@ export type StampedSettings = Settings & { updatedAt: string }
  * bar (it suits one system and not another), and the update repository (whoever could change it
  * through Drive could point you at their own installer).
  */
-export type SyncedSettings = Omit<StampedSettings, 'seenShortcuts' | 'updateRepo' | 'nativeTitleBar'>
+export type SyncedSettings = Omit<StampedSettings, 'seenShortcuts' | 'updateRepo' | 'customTitleBar'>
 
 /** The lock as it travels through Drive. A null password means the lock was turned off. */
 export interface SyncedLock {
@@ -189,4 +189,12 @@ export interface UpdateState {
   canInstall: boolean
   /** Download percent while installing, otherwise null. */
   progress: number | null
+}
+
+/** Text sizes from the system, in pixels. A missing one was not found. */
+export interface FontSizes {
+  general?: number
+  small?: number
+  menu?: number
+  fixed?: number
 }

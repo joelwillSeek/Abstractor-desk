@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { app, BrowserWindow, nativeTheme, type BrowserWindowConstructorOptions } from 'electron'
 import icon from '../../../resources/icon.png?asset'
 import { TO_RENDERER } from '../../shared/ipc'
-import { enableDevShortcuts, isDev, setAppMenu } from './browserFeatures'
+import { enableDevShortcuts, isDev } from './browserFeatures'
 
 const TITLEBAR_HEIGHT = 36
 
@@ -13,15 +13,14 @@ const overlay = () => ({
 })
 
 // Each OS keeps what it does well: see the window controls in TitleBar.tsx.
-const frameOptions = (native: boolean): BrowserWindowConstructorOptions => {
-  if (native) return {}
+const frameOptions = (custom: boolean): BrowserWindowConstructorOptions => {
+  if (!custom) return {}
   if (process.platform === 'darwin') return { titleBarStyle: 'hiddenInset' }
   if (process.platform === 'win32') return { titleBarStyle: 'hidden', titleBarOverlay: overlay() }
   return { frame: false }
 }
 
-export const createWindow = (shouldHide: () => boolean, nativeTitleBar: boolean) => {
-  setAppMenu()
+export const createWindow = (shouldHide: () => boolean, customTitleBar: boolean) => {
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -30,7 +29,7 @@ export const createWindow = (shouldHide: () => boolean, nativeTitleBar: boolean)
     icon,
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#141A21' : '#FAF9F5',
-    ...frameOptions(nativeTitleBar),
+    ...frameOptions(customTitleBar),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       devTools: isDev
@@ -43,7 +42,7 @@ export const createWindow = (shouldHide: () => boolean, nativeTitleBar: boolean)
   win.on('maximize', sendMaximized)
   win.on('unmaximize', sendMaximized)
 
-  if (process.platform === 'win32' && !nativeTitleBar) {
+  if (process.platform === 'win32' && customTitleBar) {
     const recolor = () => win.setTitleBarOverlay(overlay())
     nativeTheme.on('updated', recolor)
     win.once('closed', () => nativeTheme.off('updated', recolor))

@@ -46,8 +46,8 @@ export const createSettingsStore = async (
     /** Settings from another device, unless they were changed here in the meantime. */
     async replace(next: SyncedSettings) {
       if (next.updatedAt < saved.updatedAt) return
-      const { seenShortcuts, updateRepo, nativeTitleBar } = saved
-      await apply({ ...next, seenShortcuts, updateRepo, nativeTitleBar })
+      const { seenShortcuts, updateRepo, customTitleBar } = saved
+      await apply({ ...next, seenShortcuts, updateRepo, customTitleBar })
     }
   }
 }

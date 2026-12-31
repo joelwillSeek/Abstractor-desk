@@ -1,4 +1,7 @@
-import { app, type BrowserWindow, type Tray } from 'electron'
+import { app, shell, type BrowserWindow, type Tray } from 'electron'
+import { TO_RENDERER } from '../shared/ipc'
+import type { Settings } from '../shared/types'
+import { setAppMenu } from './app/appMenu'
 import { addDesktopEntry } from './app/desktopEntry'
 import { registerIpc } from './ipc/register'
 import { hardenApp } from './app/security'
@@ -25,17 +28,34 @@ const main = async () => {
   const services = await createServices(getWindow)
   registerIpc(getWindow, services)
 
-  const openWindow = (nativeTitleBar: boolean) => createWindow(() => !quitting, nativeTitleBar)
-  let nativeTitleBar = services.settings.get().nativeTitleBar
-  win = openWindow(nativeTitleBar)
+  const openWindow = (customTitleBar: boolean) => createWindow(() => !quitting, customTitleBar)
+  const send = (channel: string, ...args: unknown[]) => {
+    if (!win.isDestroyed()) win.webContents.send(channel, ...args)
+  }
+  const showMenu = (settings: Settings) =>
+    setAppMenu(settings, {
+      // Menu entries do nothing while the app is locked.
+      run: (action) => !services.lock.isLocked() && send(TO_RENDERER.menuAction, action),
+      setTheme: async (theme) => {
+        if (services.lock.isLocked()) return
+        await services.settings.set({ ...services.settings.get(), theme })
+        send(TO_RENDERER.settingsChanged)
+      },
+      openLogs: () => shell.openPath(services.log.folder)
+    })
+
+  let customTitleBar = services.settings.get().customTitleBar
+  showMenu(services.settings.get())
+  win = openWindow(customTitleBar)
   // A window's frame is fixed once it exists, so changing it means a new window.
   services.settings.onApplied((settings) => {
-    if (settings.nativeTitleBar === nativeTitleBar) return
-    nativeTitleBar = settings.nativeTitleBar
+    showMenu(settings)
+    if (settings.customTitleBar === customTitleBar) return
+    customTitleBar = settings.customTitleBar
     // After the reply to the old window has been sent.
     setImmediate(() => {
       const old = win
-      win = openWindow(nativeTitleBar)
+      win = openWindow(customTitleBar)
       win.setBounds(old.getBounds())
       old.destroy()
     })

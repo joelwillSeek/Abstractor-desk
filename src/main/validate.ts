@@ -178,7 +178,7 @@ export const parseSettings = (value: unknown): Settings => {
     seenShortcuts: source.seenShortcuts === true,
     checkUpdates: source.checkUpdates !== false,
     updateRepo: parseRepo(source.updateRepo),
-    nativeTitleBar: source.nativeTitleBar === true
+    customTitleBar: source.customTitleBar === true
   }
 }
 
@@ -197,7 +197,7 @@ export const parseSyncedSettings = (value: unknown): SyncedSettings => {
   const {
     seenShortcuts: _seen,
     updateRepo: _repo,
-    nativeTitleBar: _bar,
+    customTitleBar: _bar,
     ...shared
   } = parseStampedSettings(value)
   return shared

@@ -21,7 +21,7 @@ Abstractor is a desktop launcher for developers. It saves local tools and MCP se
 | Styling | Tailwind CSS v4 |
 | HTTP client | Axios, in the main process only |
 | Animation | Motion (`motion/react`); CSS for native popovers |
-| Window | Custom title bar; closing hides to the tray |
+| Window | The system's title bar by default, a custom one as a setting; closing hides to the tray |
 | Storage | JSON files in `userData` |
 | Sync | Google Drive API, called from the main process |
 

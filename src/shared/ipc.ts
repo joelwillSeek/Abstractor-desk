@@ -1,3 +1,4 @@
+import type { ShortcutId } from './shortcuts'
 import type {
   LockState,
   ExportAction,
@@ -11,7 +12,8 @@ import type {
   SyncState,
   UpdateState,
   ToolInput,
-  ToolView
+  ToolView,
+  FontSizes
 } from './types'
 
 /** Requests the page sends to main (`invoke` / `handle`). Each gets a reply. */
@@ -20,6 +22,7 @@ export const TO_SYSTEM = {
   windowToggleMaximize: 'window:toggle-maximize',
   windowClose: 'window:close',
   windowQuit: 'window:quit',
+  windowFontSizes: 'window:font-sizes',
   windowIsMaximized: 'window:is-maximized',
   toolsList: 'tools:list',
   toolsSave: 'tools:save',
@@ -60,6 +63,7 @@ export const TO_SYSTEM = {
 /** News main pushes to the page (`send` / `on`). No reply. */
 export const TO_RENDERER = {
   windowMaximized: 'window:maximized',
+  menuAction: 'window:menu-action',
   toolsChanged: 'tools:changed',
   settingsChanged: 'settings:changed',
   toolsStatus: 'tools:status',
@@ -83,7 +87,10 @@ export interface WindowApi {
   close(): Promise<void>
   quit(): Promise<void>
   isMaximized(): Promise<boolean>
+  fontSizes(): Promise<FontSizes>
   onMaximizedChange(callback: (maximized: boolean) => void): Unsubscribe
+  /** An entry of the system menu bar was chosen. */
+  onMenuAction(callback: (action: ShortcutId) => void): Unsubscribe
 }
 
 export interface ToolsApi {

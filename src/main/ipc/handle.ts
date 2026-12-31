@@ -8,6 +8,7 @@ const OPEN_WHEN_LOCKED = new Set<string>([
   TO_SYSTEM.windowClose,
   TO_SYSTEM.windowQuit,
   TO_SYSTEM.windowIsMaximized,
+  TO_SYSTEM.windowFontSizes,
   TO_SYSTEM.settingsGet,
   TO_SYSTEM.lockState,
   TO_SYSTEM.lockUnlock
