@@ -185,4 +185,8 @@ export interface UpdateState {
   checking: boolean
   checkedAt: string | null
   error: string | null
+  /** This kind of package can update itself to the release found. */
+  canInstall: boolean
+  /** Download percent while installing, otherwise null. */
+  progress: number | null
 }

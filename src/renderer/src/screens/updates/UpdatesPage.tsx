@@ -6,7 +6,7 @@ import { useSettings } from '../../queries/settings'
 import { useUpdates } from '../../queries/updates'
 
 export const UpdatesPage = () => {
-  const { updates, check, openRelease } = useUpdates()
+  const { updates, check, install, openRelease } = useUpdates()
   const { settings } = useSettings()
   if (!updates) return null
 
@@ -30,8 +30,25 @@ export const UpdatesPage = () => {
                 {updates.notes}
               </pre>
             )}
+            {updates.canInstall && (
+              <>
+                <Button
+                  variant="primary"
+                  icon="download"
+                  disabled={updates.progress !== null}
+                  onClick={() => install.mutate()}
+                >
+                  {updates.progress === null
+                    ? 'Download and install'
+                    : `Downloading ${updates.progress}%`}
+                </Button>
+                <p className="text-body-sm text-on-surface-variant">
+                  The app restarts, and tools it started are stopped.
+                </p>
+              </>
+            )}
             <Button
-              variant={updates.available ? 'primary' : undefined}
+              variant={updates.available && !updates.canInstall ? 'primary' : undefined}
               icon="open_in_new"
               onClick={() => openRelease.mutate()}
             >

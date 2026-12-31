@@ -6,4 +6,5 @@ export const registerUpdateHandlers = (handle: Handle, updates: UpdateChecker) =
   handle(TO_SYSTEM.updatesState, () => updates.state())
   handle(TO_SYSTEM.updatesCheck, () => updates.check())
   handle(TO_SYSTEM.updatesOpen, () => updates.openRelease())
+  handle(TO_SYSTEM.updatesInstall, () => updates.install())
 }

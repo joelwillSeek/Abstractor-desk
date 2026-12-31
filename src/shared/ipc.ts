@@ -50,6 +50,7 @@ export const TO_SYSTEM = {
   updatesState: 'updates:state',
   updatesCheck: 'updates:check',
   updatesOpen: 'updates:open',
+  updatesInstall: 'updates:install',
   logsRead: 'logs:read',
   logsClear: 'logs:clear',
   logsOpenFolder: 'logs:open-folder',
@@ -144,6 +145,8 @@ export interface UpdatesApi {
   check(): Promise<UpdateState>
   /** Opens the release found, in the browser. */
   openRelease(): Promise<void>
+  /** Downloads the release and restarts into it. */
+  install(): Promise<void>
   onChanged(callback: (state: UpdateState) => void): Unsubscribe
 }
 

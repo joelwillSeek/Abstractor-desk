@@ -36,6 +36,7 @@
     "axios": "^1.23.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "electron-updater": "^6.8.11",
     "electron-vite": "^6.0.0",
     "material-symbols": "^0.51.0",
     "motion": "^15.0.3",
@@ -71,6 +72,14 @@
       "target": "dmg",
       "category": "public.app-category.developer-tools",
       "icon": "resources/icon.png"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "joelwillSeek",
+      "repo": "Abstractor-desk"
+    },
+    "nsis": {
+      "artifactName": "${productName}-Setup-${version}.${ext}"
     }
   }
 }

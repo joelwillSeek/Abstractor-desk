@@ -59,6 +59,7 @@ jobs:
           path: |
             dist/*.AppImage
             dist/*.deb
+            dist/latest*.yml
 
   windows:
     if: inputs.platform == 'Windows' || inputs.platform == 'All'
@@ -91,6 +92,8 @@ jobs:
           if-no-files-found: error
           path: |
             dist/*.exe
+            dist/*.blockmap
+            dist/latest*.yml
 
   mac:
     if: inputs.platform == 'macOS' || inputs.platform == 'All'

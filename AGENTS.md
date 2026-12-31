@@ -80,7 +80,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 ### HTTP
 
-1. Every request goes through the client from `services/network/apiClient.ts`. Do not call `fetch` or a bare `axios`.
+1. Every request goes through the client from `services/network/apiClient.ts`. Do not call `fetch` or a bare `axios`. The one exception is `electron-updater`, which downloads app updates itself.
 2. The renderer makes no HTTP requests. It asks main through `window.api`.
 3. The network log and its page exist only under `pnpm dev`, and are never written to disk.
 4. Add the name of any new secret header or field to `services/network/redact.ts`, so it is hidden.

@@ -19,7 +19,7 @@ const onLock = (state: LockState) => {
 /** Says once per check that a newer release exists. */
 const onUpdates = (state: UpdateState) => {
   queryClient.setQueryData(keys.updates, state)
-  if (state.available && !state.checking) {
+  if (state.available && !state.checking && state.progress === null && !state.error) {
     useToastStore.getState().show(`Version ${state.latest} is available`, 'system_update_alt')
   }
 }
