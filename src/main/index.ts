@@ -1,4 +1,5 @@
 import { app, type BrowserWindow, type Tray } from 'electron'
+import { addDesktopEntry } from './app/desktopEntry'
 import { registerIpc } from './ipc/register'
 import { hardenApp } from './app/security'
 import { createServices } from './services'
@@ -19,6 +20,7 @@ const showWindow = () => {
 
 const main = async () => {
   await app.whenReady()
+  addDesktopEntry().catch((error) => console.error('Could not add a launcher entry', error))
   const getWindow = () => win
   const services = await createServices(getWindow)
   registerIpc(getWindow, services)

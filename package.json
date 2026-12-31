@@ -56,7 +56,10 @@
     },
     "files": [
       "out/**",
-      "package.json"
+      "package.json",
+      "resources/tray.png",
+      "resources/icon.png",
+      "resources/icons/512x512.png"
     ],
     "linux": {
       "target": "AppImage",
