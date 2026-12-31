@@ -132,7 +132,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 5. Event subscriptions in preload pass only the payload and return an unsubscribe function.
 6. Use async Node APIs in main. Track every started process and stop it on quit.
 7. A command that arrives through sync must not run until the user approves it on that device.
-8. Agents control the app through the local MCP server in `services/agent/`: off by default, this computer only, token required. A command an agent adds or changes needs approval like a synced one, and agents get no way to approve or delete.
+8. Agents control the app through the local MCP server in `services/agent/`: this computer only, token required. A command an agent adds or changes needs approval like a synced one, and agents get no way to approve or delete.
 9. While the app is locked, main answers only the channels in `OPEN_WHEN_LOCKED` and pushes no data to the page.
 
 ### electron-vite

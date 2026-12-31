@@ -133,7 +133,6 @@ export interface LogRecord {
 
 /** The connection agents use. The token is shown so it can be copied into the agent. */
 export interface AgentState {
-  enabled: boolean
   url: string
   token: string
   error: string | null

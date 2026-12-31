@@ -1,4 +1,4 @@
-// Lets an agent such as Claude control the app. Off until the user turns it on, on this device only.
+// Lets an AI agent control the app, from this computer and with the token.
 import { randomBytes } from 'node:crypto'
 import { app } from 'electron'
 import type { AgentState } from '../../../shared/types'
@@ -14,8 +14,7 @@ export const createAgent = async (
   tools: Tools,
   isLocked: () => boolean
 ) => {
-  const saved = await file.read({ enabled: false, token: null })
-  let enabled = saved.enabled
+  const saved = await file.read({ token: null })
   let token = ''
   let error: string | null = null
   let close: (() => Promise<void>) | undefined
@@ -31,15 +30,14 @@ export const createAgent = async (
     const secret = (await keychain.available())
       ? (await keychain.encrypt(token)).toString('base64')
       : null
-    await file.write({ enabled, token: secret })
+    await file.write({ token: secret })
   }
 
-  /** Makes the server match the setting. */
+  /** Starts the server, or restarts it with the current token. */
   const apply = async () => {
     await close?.()
     close = undefined
     error = null
-    if (!enabled) return
     try {
       close = await listen(token, () => createAgentServer(app.getVersion(), tools, isLocked))
     } catch (failure) {
@@ -47,16 +45,10 @@ export const createAgent = async (
     }
   }
 
-  const state = (): AgentState => ({ enabled, url: AGENT_URL, token, error })
+  const state = (): AgentState => ({ url: AGENT_URL, token, error })
 
   return {
     state,
-    async setEnabled(next: boolean) {
-      enabled = next
-      await persist()
-      await apply()
-      return state()
-    },
     /** Disconnects every agent that has the old one. */
     async resetToken() {
       token = newToken()
@@ -65,7 +57,6 @@ export const createAgent = async (
       return state()
     },
     async start() {
-      if (!enabled) return
       await persist()
       await apply()
     },

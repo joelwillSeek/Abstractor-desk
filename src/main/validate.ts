@@ -77,7 +77,6 @@ const parsePort = (value: unknown): number | null => {
 export const parseAgentSettings = (value: unknown) => {
   const source = record(value, 'agent settings')
   return {
-    enabled: source.enabled === true,
     token: source.token == null ? null : text(source.token, 'token', 2000)
   }
 }

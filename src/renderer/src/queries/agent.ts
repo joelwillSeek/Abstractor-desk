@@ -11,8 +11,13 @@ export const useAgent = () => {
 
   return {
     agent: useQuery({ queryKey: keys.agent, queryFn: window.api.agent.state }).data,
-    setEnabled: useMutation({ mutationFn: window.api.agent.setEnabled, onSuccess }),
-    resetToken: useMutation({ mutationFn: window.api.agent.resetToken, onSuccess }),
+    resetToken: useMutation({
+      mutationFn: window.api.agent.resetToken,
+      onSuccess: (state) => {
+        onSuccess(state)
+        show('New token made. Copy it to your agent again.', 'key')
+      }
+    }),
     copy: useMutation({
       mutationFn: window.api.agent.copy,
       onSuccess: () => show('Copied. It contains your token, so keep it private.', 'content_copy')

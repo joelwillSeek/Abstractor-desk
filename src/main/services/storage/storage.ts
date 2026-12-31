@@ -63,7 +63,7 @@ export const createStorage = (folder: string) => ({
   /** Synced commands approved on this device. Never synced. */
   approvals: createJsonFile(join(folder, 'approvals.json'), parseApprovals),
   settings: createJsonFile(join(folder, 'settings.json'), parseStampedSettings),
-  /** Whether agents may connect, and their token encrypted by the keychain. Never synced. */
+  /** The agents' token, encrypted by the keychain. Never synced. */
   agent: createJsonFile(join(folder, 'agent.json'), parseAgentSettings),
   /** Which parts are kept on Drive. */
   syncChoices: createJsonFile(join(folder, 'sync.json'), parseSyncChoices),

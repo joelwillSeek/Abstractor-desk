@@ -37,7 +37,6 @@ export const TO_SYSTEM = {
   toolsStatuses: 'tools:statuses',
   toolsOpenPort: 'tools:open-port',
   agentState: 'agent:state',
-  agentSetEnabled: 'agent:set-enabled',
   agentResetToken: 'agent:reset-token',
   agentCopy: 'agent:copy',
   settingsGet: 'settings:get',
@@ -135,10 +134,9 @@ export interface LockApi {
 
 export interface AgentApi {
   state: () => Promise<AgentState>
-  setEnabled: (enabled: boolean) => Promise<AgentState>
   resetToken: () => Promise<AgentState>
   /** Puts what an agent needs to connect on the clipboard. */
-  copy: (what: 'command' | 'json') => Promise<void>
+  copy: (what: 'json' | 'plain') => Promise<void>
 }
 
 export interface SyncApi {
