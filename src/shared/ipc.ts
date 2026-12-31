@@ -1,5 +1,7 @@
 import type {
   LockState,
+  ExportAction,
+  ExportFormat,
   LogRecord,
   NetworkEntry,
   Settings,
@@ -42,6 +44,7 @@ export const TO_SYSTEM = {
   syncSetChoice: 'sync:set-choice',
   networkList: 'network:list',
   networkClear: 'network:clear',
+  networkExport: 'network:export',
   logsRead: 'logs:read',
   logsClear: 'logs:clear',
   logsOpenFolder: 'logs:open-folder',
@@ -125,6 +128,8 @@ export interface SyncApi {
 export interface NetworkApi {
   list(): Promise<NetworkEntry[]>
   clear(): Promise<void>
+  /** Copies or saves one call, or all of them when no id is given. */
+  export(format: ExportFormat, action: ExportAction, id?: string): Promise<void>
   onAdded(callback: (entry: NetworkEntry) => void): Unsubscribe
 }
 

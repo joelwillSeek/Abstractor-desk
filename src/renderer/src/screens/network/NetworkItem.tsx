@@ -1,5 +1,6 @@
 import type { NetworkEntry } from '../../../../shared/types'
 import { Badge } from '../../components/ui/Badge'
+import { ExportMenu } from './ExportMenu'
 
 const SECTIONS: { key: keyof NetworkEntry; title: string }[] = [
   { key: 'error', title: 'Error' },
@@ -25,7 +26,10 @@ export const NetworkItem = ({ entry }: { entry: NetworkEntry }) => {
           </span>
         </summary>
         <div className="flex flex-col gap-3 px-4 pt-1 pb-3">
-          <code className="font-mono text-mono-sm break-all">{entry.url}</code>
+          <div className="flex items-start justify-between gap-3">
+            <code className="font-mono text-mono-sm break-all">{entry.url}</code>
+            <ExportMenu id={entry.id} />
+          </div>
           {SECTIONS.map(({ key, title }) =>
             entry[key] ? (
               <section key={key} className="flex flex-col gap-1">

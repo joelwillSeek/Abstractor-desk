@@ -3,6 +3,7 @@ import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { PanelHeader } from '../../components/ui/PanelHeader'
 import { useNetworkLog } from '../../queries/network'
+import { ExportMenu } from './ExportMenu'
 import { NetworkItem } from './NetworkItem'
 
 export const NetworkPage = () => {
@@ -14,6 +15,7 @@ export const NetworkPage = () => {
         title="Network"
         description="HTTP calls made by the app, newest first. Development only; secrets are hidden."
       >
+        <ExportMenu disabled={!entries.length} />
         <Button icon="delete" disabled={!entries.length} onClick={() => clear.mutate()}>
           Clear
         </Button>

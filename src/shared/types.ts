@@ -139,6 +139,9 @@ export interface SyncState {
   remembered: boolean
 }
 
+export type ExportFormat = 'markdown' | 'text'
+export type ExportAction = 'copy' | 'save'
+
 /** One HTTP call, for the development network log. Secrets are already removed. */
 export interface NetworkEntry {
   id: string

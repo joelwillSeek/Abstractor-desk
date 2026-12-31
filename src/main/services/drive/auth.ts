@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { ApiClient } from '../network/apiClient'
+import { PAGE_HEADERS, signInPage } from './signInPage'
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -72,8 +73,8 @@ const waitForCode = (state: string, open: (redirectUri: string) => Promise<void>
       // Ignore anything that is not our redirect, such as a favicon request.
       if (url.searchParams.get('state') !== state) return void response.writeHead(404).end()
       const code = url.searchParams.get('code')
-      response.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' })
-      response.end('You can close this tab and return to Abstractor.', () => {
+      response.writeHead(200, PAGE_HEADERS)
+      response.end(signInPage(code !== null), () => {
         if (code) finish(null, code)
         else finish(new Error('Google sign-in was cancelled'))
       })

@@ -33,6 +33,8 @@ const main = async () => {
     // Wait until the processes we started have ended.
     event.preventDefault()
     quitting = true
+    // Stopping takes a moment. Let a new copy start meanwhile, as `pnpm dev` does on each change.
+    app.releaseSingleInstanceLock()
     void services.stop().finally(() => app.quit())
   })
 }

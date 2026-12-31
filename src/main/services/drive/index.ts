@@ -1,4 +1,4 @@
-import { shell } from 'electron'
+import { BrowserWindow, shell } from 'electron'
 import { TO_RENDERER } from '../../../shared/ipc'
 import { keychain } from '../lock/keychain'
 import type { AppLock } from '../lock/appLock'
@@ -19,6 +19,13 @@ const googleClient = () => {
   return id && secret ? { id, secret } : null
 }
 
+/** Brings the window forward once the browser part is done. */
+const returnToApp = () => {
+  const [win] = BrowserWindow.getAllWindows()
+  win?.show()
+  win?.focus()
+}
+
 /** Sync needs the tools and the tools tell sync about changes, so the store is attached later. */
 export const createDrive = async (
   storage: Storage,
@@ -33,7 +40,8 @@ export const createDrive = async (
     http,
     googleClient(),
     createTokenStore(storage.googleToken, keychain),
-    (url) => shell.openExternal(url)
+    (url) => shell.openExternal(url),
+    returnToApp
   )
   const sync = createSyncEngine(
     http,

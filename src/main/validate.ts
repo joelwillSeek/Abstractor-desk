@@ -218,6 +218,12 @@ export const parseSyncChoices = (value: unknown): SyncChoices => {
   }
 }
 
+export const parseExport = ([format, action, id]: unknown[]) => ({
+  format: oneOf(format, ['markdown', 'text'] as const, 'format'),
+  action: oneOf(action, ['copy', 'save'] as const, 'action'),
+  id: id === undefined ? undefined : parseId(id)
+})
+
 export const parsePassword = (value: unknown): string => {
   const password = text(value, 'password', 128)
   return password.length >= 4 ? password : fail('password: use at least 4 characters')

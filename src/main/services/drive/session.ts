@@ -7,7 +7,8 @@ export const createSession = (
   http: ApiClient,
   client: Client | null,
   tokenStore: ReturnType<typeof createTokenStore>,
-  openBrowser: (url: string) => Promise<void>
+  openBrowser: (url: string) => Promise<void>,
+  returnToApp: () => void
 ) => {
   let tokens: Tokens | null = null
   let savedToken: string | null = null
@@ -34,6 +35,7 @@ export const createSession = (
     /** Returns whether the sign-in will survive a restart. */
     async connect() {
       tokens = await signIn(http, requireClient(), openBrowser)
+      returnToApp()
       return tokenStore.save(tokens.refreshToken)
     },
 
