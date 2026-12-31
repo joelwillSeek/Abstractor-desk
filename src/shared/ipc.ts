@@ -9,6 +9,7 @@ import type {
   SyncChoice,
   SyncResult,
   SyncState,
+  UpdateState,
   ToolInput,
   ToolView
 } from './types'
@@ -46,6 +47,9 @@ export const TO_SYSTEM = {
   networkList: 'network:list',
   networkClear: 'network:clear',
   networkExport: 'network:export',
+  updatesState: 'updates:state',
+  updatesCheck: 'updates:check',
+  updatesOpen: 'updates:open',
   logsRead: 'logs:read',
   logsClear: 'logs:clear',
   logsOpenFolder: 'logs:open-folder',
@@ -61,6 +65,7 @@ export const TO_RENDERER = {
   lockChanged: 'lock:changed',
   syncChanged: 'sync:changed',
   networkAdded: 'network:added',
+  updatesChanged: 'updates:changed',
   logsAppended: 'logs:appended'
 } as const
 
@@ -134,6 +139,14 @@ export interface NetworkApi {
   onAdded(callback: (entry: NetworkEntry) => void): Unsubscribe
 }
 
+export interface UpdatesApi {
+  state(): Promise<UpdateState>
+  check(): Promise<UpdateState>
+  /** Opens the release found, in the browser. */
+  openRelease(): Promise<void>
+  onChanged(callback: (state: UpdateState) => void): Unsubscribe
+}
+
 export interface LogsApi {
   read(toolId: string): Promise<LogRecord[]>
   clear(toolId: string): Promise<void>
@@ -149,5 +162,6 @@ export interface Api {
   sync: SyncApi
   lock: LockApi
   network: NetworkApi
+  updates: UpdatesApi
   logs: LogsApi
 }

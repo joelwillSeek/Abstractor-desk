@@ -15,6 +15,7 @@ import { DrivePage } from './screens/drive/DrivePage'
 import { McpPage } from './screens/mcp-servers/McpPage'
 import { NetworkPage } from './screens/network/NetworkPage'
 import { QuickLaunchPage } from './screens/quick-launch/QuickLaunchPage'
+import { UpdatesPage } from './screens/updates/UpdatesPage'
 import { SettingsPage } from './screens/settings/SettingsPage'
 import { useSettings } from './queries/settings'
 import { useUiStore } from './stores/ui'
@@ -25,6 +26,7 @@ const SCREENS: Record<Page, () => ReactNode> = {
   mcp: McpPage,
   drive: DrivePage,
   settings: SettingsPage,
+  updates: UpdatesPage,
   // Left out of built apps.
   network: import.meta.env.DEV ? NetworkPage : () => null
 }

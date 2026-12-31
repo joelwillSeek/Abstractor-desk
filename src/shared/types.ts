@@ -63,7 +63,7 @@ export const PAGES = ['quick-launch', 'auto-run', 'mcp', 'drive', 'settings'] as
 /** Pages the app can open on. */
 export type StartPage = (typeof PAGES)[number]
 /** 'network' exists only in development. */
-export type Page = StartPage | 'network'
+export type Page = StartPage | 'updates' | 'network'
 export const AUTO_LOCK_MINUTES = [0, 1, 5, 15, 30, 60] as const
 
 export interface Settings {
@@ -77,6 +77,12 @@ export interface Settings {
   shortcuts: Shortcuts
   /** True once the shortcut list was shown on first start. */
   seenShortcuts: boolean
+  /** Look for a new release each time the app opens. */
+  checkUpdates: boolean
+  /** The GitHub repository whose releases are checked, as `owner/name`. */
+  updateRepo: string
+  /** Use the system's title bar and window buttons instead of the app's own. */
+  nativeTitleBar: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -87,13 +93,20 @@ export const DEFAULT_SETTINGS: Settings = {
   animations: true,
   autoLockMinutes: 15,
   shortcuts: DEFAULT_SHORTCUTS,
-  seenShortcuts: false
+  seenShortcuts: false,
+  checkUpdates: true,
+  updateRepo: 'joelwillSeek/Abstractor-desk',
+  nativeTitleBar: false
 }
 
 /** Settings as they are saved and synced, with the time of the last change. */
 export type StampedSettings = Settings & { updatedAt: string }
-/** The settings every device shares. Seeing the welcome list is per device. */
-export type SyncedSettings = Omit<StampedSettings, 'seenShortcuts'>
+/**
+ * The settings every device shares. These stay on each device: seeing the welcome list, the title
+ * bar (it suits one system and not another), and the update repository (whoever could change it
+ * through Drive could point you at their own installer).
+ */
+export type SyncedSettings = Omit<StampedSettings, 'seenShortcuts' | 'updateRepo' | 'nativeTitleBar'>
 
 /** The lock as it travels through Drive. A null password means the lock was turned off. */
 export interface SyncedLock {
@@ -159,5 +172,17 @@ export interface NetworkEntry {
   durationMs: number
   responseHeaders: string
   responseBody: string
+  error: string | null
+}
+
+export interface UpdateState {
+  /** The version running now. */
+  current: string
+  /** The newest release, once one was found. */
+  latest: string | null
+  available: boolean
+  notes: string
+  checking: boolean
+  checkedAt: string | null
   error: string | null
 }

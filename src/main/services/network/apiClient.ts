@@ -54,13 +54,13 @@ export const createApiClient = (record?: (entry: NetworkEntry) => void) => {
       if (error.config) report(error.config, error.response, error.message)
       // A plain error: the axios one carries the request, tokens included.
       const status = error.response?.status
-      // Google says what is wrong, such as an API that is not enabled.
+      // The server often says what is wrong, such as an API that is not enabled.
       const reason = (error.response?.data as { error?: { message?: unknown } })?.error?.message
       return Promise.reject(
         new Error(
           status
-            ? `Request to Google failed (${status})${typeof reason === 'string' ? `: ${reason}` : ''}`
-            : 'Could not reach Google. Check your internet connection.'
+            ? `Request failed (${status})${typeof reason === 'string' ? `: ${reason}` : ''}`
+            : 'Could not reach the server. Check your internet connection.'
         )
       )
     }

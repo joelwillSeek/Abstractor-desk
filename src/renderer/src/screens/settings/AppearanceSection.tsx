@@ -57,6 +57,11 @@ export const AppearanceSection = () => {
           onChange={(event) => update({ showStats: event.target.checked })}
         />
         <Checkbox
+          label="Use the system title bar (reopens the window)"
+          checked={settings.nativeTitleBar}
+          onChange={(event) => update({ nativeTitleBar: event.target.checked })}
+        />
+        <Checkbox
           label="Animations"
           checked={settings.animations}
           onChange={(event) => update({ animations: event.target.checked })}

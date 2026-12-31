@@ -8,6 +8,7 @@ import { createPageSender } from './pageSender'
 import { createSettings } from './storage/settingsStore'
 import { createStorage } from './storage/storage'
 import { createTools } from './tools'
+import { createUpdates } from './updates'
 
 export const createServices = async (win: () => BrowserWindow) => {
   const storage = createStorage(app.getPath('userData'))
@@ -18,9 +19,10 @@ export const createServices = async (win: () => BrowserWindow) => {
   const { http, networkLog } = createNetwork(page, lock)
   const drive = await createDrive(storage, page, lock, settings, http)
   const tools = await createTools(storage, page, lock, drive)
-  const background = createBackground({ lock, settings, drive, tools })
+  const updates = createUpdates(http, page, lock, settings)
+  const background = createBackground({ lock, settings, drive, tools, updates })
 
-  return { lock, settings, networkLog, sync: drive.sync, ...tools, ...background }
+  return { lock, settings, networkLog, sync: drive.sync, updates, ...tools, ...background }
 }
 
 export type Services = Awaited<ReturnType<typeof createServices>>

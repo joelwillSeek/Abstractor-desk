@@ -6,6 +6,7 @@ import { networkApi } from './api/network'
 import { settingsApi } from './api/settings'
 import { syncApi } from './api/sync'
 import { toolsApi } from './api/tools'
+import { updatesApi } from './api/updates'
 import { windowApi } from './api/window'
 
 // Everything exposed here is available in React as window.api
@@ -16,6 +17,7 @@ const api: Api = {
   sync: syncApi,
   lock: lockApi,
   network: networkApi,
+  updates: updatesApi,
   logs: logsApi
 }
 

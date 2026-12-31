@@ -1,9 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MotionConfig } from 'motion/react'
 import { useEffect, type ReactNode } from 'react'
-import type { LockState } from '../../../shared/types'
+import type { LockState, UpdateState } from '../../../shared/types'
 import { queryClient } from '../queries/client'
 import { keys } from '../queries/keys'
+import { useToastStore } from '../stores/toast'
 import { useUiStore } from '../stores/ui'
 
 const onLock = (state: LockState) => {
@@ -13,6 +14,14 @@ const onLock = (state: LockState) => {
   useUiStore.getState().closeDialog()
   const keep: string[] = [keys.lock[0], keys.settings[0], keys.maximized[0]]
   queryClient.removeQueries({ predicate: ({ queryKey }) => !keep.includes(String(queryKey[0])) })
+}
+
+/** Says once per check that a newer release exists. */
+const onUpdates = (state: UpdateState) => {
+  queryClient.setQueryData(keys.updates, state)
+  if (state.available && !state.checking) {
+    useToastStore.getState().show(`Version ${state.latest} is available`, 'system_update_alt')
+  }
 }
 
 const openStartPage = async () => {
@@ -27,6 +36,7 @@ const openStartPage = async () => {
 const listenToMain = () => {
   const stops = [
     window.api.lock.onChanged(onLock),
+    window.api.updates.onChanged(onUpdates),
     window.api.settings.onChanged(
       () => void queryClient.invalidateQueries({ queryKey: keys.settings })
     ),

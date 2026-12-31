@@ -23,7 +23,21 @@ const main = async () => {
   const services = await createServices(getWindow)
   registerIpc(getWindow, services)
 
-  win = createWindow(() => !quitting)
+  const openWindow = (nativeTitleBar: boolean) => createWindow(() => !quitting, nativeTitleBar)
+  let nativeTitleBar = services.settings.get().nativeTitleBar
+  win = openWindow(nativeTitleBar)
+  // A window's frame is fixed once it exists, so changing it means a new window.
+  services.settings.onApplied((settings) => {
+    if (settings.nativeTitleBar === nativeTitleBar) return
+    nativeTitleBar = settings.nativeTitleBar
+    // After the reply to the old window has been sent.
+    setImmediate(() => {
+      const old = win
+      win = openWindow(nativeTitleBar)
+      win.setBounds(old.getBounds())
+      old.destroy()
+    })
+  })
   tray = createTray(showWindow, () => app.quit())
   app.on('activate', showWindow)
   await services.start()

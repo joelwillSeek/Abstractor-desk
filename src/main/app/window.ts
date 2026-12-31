@@ -13,13 +13,14 @@ const overlay = () => ({
 })
 
 // Each OS keeps what it does well: see the window controls in TitleBar.tsx.
-const frameOptions = (): BrowserWindowConstructorOptions => {
+const frameOptions = (native: boolean): BrowserWindowConstructorOptions => {
+  if (native) return {}
   if (process.platform === 'darwin') return { titleBarStyle: 'hiddenInset' }
   if (process.platform === 'win32') return { titleBarStyle: 'hidden', titleBarOverlay: overlay() }
   return { frame: false }
 }
 
-export const createWindow = (shouldHide: () => boolean) => {
+export const createWindow = (shouldHide: () => boolean, nativeTitleBar: boolean) => {
   setAppMenu()
   const win = new BrowserWindow({
     width: 1200,
@@ -29,7 +30,7 @@ export const createWindow = (shouldHide: () => boolean) => {
     icon,
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#141A21' : '#FAF9F5',
-    ...frameOptions(),
+    ...frameOptions(nativeTitleBar),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       devTools: isDev
@@ -42,8 +43,10 @@ export const createWindow = (shouldHide: () => boolean) => {
   win.on('maximize', sendMaximized)
   win.on('unmaximize', sendMaximized)
 
-  if (process.platform === 'win32') {
-    nativeTheme.on('updated', () => !win.isDestroyed() && win.setTitleBarOverlay(overlay()))
+  if (process.platform === 'win32' && !nativeTitleBar) {
+    const recolor = () => win.setTitleBarOverlay(overlay())
+    nativeTheme.on('updated', recolor)
+    win.once('closed', () => nativeTheme.off('updated', recolor))
   }
 
   // Closing keeps tools and schedules running in the tray.

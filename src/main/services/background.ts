@@ -4,16 +4,18 @@ import { startAutoLock } from './lock/autoLock'
 import type { SettingsStore } from './storage/settingsStore'
 import type { Tools } from './tools'
 import { startScheduler } from './tools/scheduler'
+import type { UpdateChecker } from './updates/updateChecker'
 
 interface Parts {
   lock: AppLock
   settings: SettingsStore
   drive: Drive
   tools: Tools
+  updates: UpdateChecker
 }
 
-/** The work that goes on while the app is open: schedules, auto-run, auto-lock and sync. */
-export const createBackground = ({ lock, settings, drive, tools }: Parts) => {
+/** The work that goes on while the app is open: schedules, auto-run, auto-lock, sync and updates. */
+export const createBackground = ({ lock, settings, drive, tools, updates }: Parts) => {
   const { store, runner, actions } = tools
   let stopScheduler = () => {}
   let stopAutoLock = () => {}
@@ -28,6 +30,7 @@ export const createBackground = ({ lock, settings, drive, tools }: Parts) => {
       await runner.probe()
       actions.startQueue('launch')
       void drive.sync.start()
+      if (settings.get().checkUpdates) void updates.check()
     },
 
     /** Also ends every process we started. */

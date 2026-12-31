@@ -1,6 +1,7 @@
 // Packages the app. Asks for the OS and format, or takes them as arguments: pnpm dist linux deb
 import { spawnSync } from 'node:child_process'
 import { createInterface } from 'node:readline/promises'
+import { bumpVersion } from './version.mjs'
 
 const TARGETS = {
   linux: { label: 'Linux', formats: ['AppImage', 'deb', 'rpm', 'pacman', 'tar.gz'] },
@@ -9,12 +10,17 @@ const TARGETS = {
 }
 const HOST = { linux: 'linux', win32: 'win', darwin: 'mac' }[process.platform]
 
+let undoVersion = () => {}
+
 await main()
 
 /** The whole job, step by step. */
 async function main() {
   const [os, format] = await chooseTarget(process.argv.slice(2))
   checkTarget(os, format)
+  const { version, undo } = bumpVersion()
+  undoVersion = undo
+  console.log(`\nBuilding version ${version}`)
   pnpm('build')
   pnpm('exec', 'electron-builder', '--publish', 'never', `--${os}`, format)
 }
@@ -64,7 +70,11 @@ function checkTarget(os, format) {
 function pnpm(...args) {
   // pnpm is a .cmd file on Windows, which needs a shell. The arguments are already checked.
   const result = spawnSync('pnpm', args, { stdio: 'inherit', shell: process.platform === 'win32' })
-  if (result.status !== 0) process.exit(result.status ?? 1)
+  if (result.status !== 0) {
+    // A failed build does not use up a version number.
+    undoVersion()
+    process.exit(result.status ?? 1)
+  }
 }
 
 function fail(message) {

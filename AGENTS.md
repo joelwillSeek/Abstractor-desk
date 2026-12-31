@@ -31,7 +31,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 - `src/shared/`: types, the IPC channel list and presets. No Node.js, Electron or React imports.
 - `src/main/`: main process. `app/` holds the window, tray and hardening, `ipc/` the handlers.
-- `src/main/services/`: one folder per part (`tools/`, `drive/`, `lock/`, `storage/`, `network/`), each set up by its `index.ts`.
+- `src/main/services/`: one folder per part (`tools/`, `drive/`, `lock/`, `storage/`, `network/`, `updates/`), each set up by its `index.ts`.
 - `src/preload/`: the bridge. `api/` has one file per domain of `window.api`.
 - `src/renderer/src/components/ui/`: generic components with no store or query access.
 - `src/renderer/src/components/layout/`: the app frame.
@@ -42,6 +42,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 - `src/renderer/src/stores/`: Zustand stores for UI state, one file per topic.
 - `src/renderer/src/styles/theme.css`: design tokens.
 - `resources/`: logo and icons.
+- `.github/workflows/build.yml`: packages the app on GitHub. Started by hand only, never on push.
 - `scripts/`: developer scripts run by `package.json`.
 - `out/`: build output. Never edit or commit it.
 
@@ -51,6 +52,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 - `pnpm typecheck`: check types
 - `pnpm build`: typecheck, then build into `out/`
 - `pnpm start`: run the built app
+- Versions: patch and minor run 0 to 12, then carry over. `pnpm dist` counts from the newest release tag or `package.json`, whichever is higher (`scripts/version.mjs`). The Build workflow takes the version you type.
 - `pnpm dist`: ask for the OS and format, then package into `dist/`; `pnpm dist linux deb` skips the questions
 
 ## Laws
@@ -88,7 +90,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 1. Single responsibility: one component, hook, store or service per file, with one reason to change. UI draws, stores hold state, main-process services do OS work.
 2. Open/closed: extend through `variant` props, `children` and lookup tables, not new `if` chains in shared components.
 3. Liskov: wrappers accept the props of the element they wrap (`ComponentProps<'button'>`) and behave like it.
-4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `network`, `logs`).
+4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `network`, `updates`, `logs`).
 5. Dependency inversion: components depend on query hooks, stores and typed contracts in `src/shared/`, never on IPC. Services receive dependencies (file path, callbacks) as arguments.
 
 ### State

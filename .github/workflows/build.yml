@@ -1,0 +1,88 @@
+# Builds Linux, Windows and macOS. Runs only when started by hand: Actions > Build > Run workflow.
+name: Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 1.0.0
+        required: true
+      tag:
+        description: Release tag, such as v1.0.0. Leave empty to build without publishing.
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            targets: --linux AppImage deb --x64
+          - runner: windows-latest
+            targets: --win nsis --x64
+          - runner: macos-latest
+            targets: --mac dmg --x64 --arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ inputs.version }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check the version and tag
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
+          [[ -z "$TAG" || "$TAG" == "v$VERSION" ]] || { echo "::error::Tag must be v$VERSION or empty"; exit 1; }
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 12
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          MAIN_VITE_GOOGLE_CLIENT_ID: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_ID }}
+          MAIN_VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_SECRET }}
+      - name: Package
+        shell: bash
+        run: >
+          pnpm exec electron-builder --publish never ${{ matrix.targets }}
+          "-c.extraMetadata.version=$VERSION"
+          "-c.linux.maintainer=$MAINTAINER"
+        env:
+          # A deb needs a maintainer. GitHub's no-reply address keeps your email private.
+          MAINTAINER: ${{ github.repository_owner }} <${{ github.repository_owner }}@users.noreply.github.com>
+          # No signing certificate yet.
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: abstractor-${{ inputs.version }}-${{ matrix.runner }}
+          if-no-files-found: error
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.exe
+            dist/*.dmg
+
+  # Runs only when a tag was given and every platform built.
+  release:
+    needs: build
+    if: inputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release create "$TAG" packages/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

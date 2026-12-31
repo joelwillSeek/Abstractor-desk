@@ -151,6 +151,17 @@ export const parseApprovals = (value: unknown): Record<string, string> =>
     )
   )
 
+/** A GitHub repository, given as `owner/name` or its web address. Kept as `owner/name`. */
+export const parseRepo = (value: unknown): string => {
+  const name = text(value, 'repository', 200)
+    .trim()
+    .replace(/^https:\/\/github\.com\//, '')
+    .replace(/(\.git)?\/?$/, '')
+  return /^[A-Za-z0-9-]{1,39}\/(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/.test(name)
+    ? name
+    : fail('repository: use https://github.com/owner/name')
+}
+
 /** Missing values get their default, so files from older versions still load. */
 export const parseSettings = (value: unknown): Settings => {
   const source = { ...DEFAULT_SETTINGS, ...record(value, 'settings') }
@@ -164,7 +175,10 @@ export const parseSettings = (value: unknown): Settings => {
       AUTO_LOCK_MINUTES.find((minutes) => minutes === source.autoLockMinutes) ??
       fail('auto-lock time'),
     shortcuts: parseShortcuts(source.shortcuts),
-    seenShortcuts: source.seenShortcuts === true
+    seenShortcuts: source.seenShortcuts === true,
+    checkUpdates: source.checkUpdates !== false,
+    updateRepo: parseRepo(source.updateRepo),
+    nativeTitleBar: source.nativeTitleBar === true
   }
 }
 
@@ -180,7 +194,12 @@ export const parseStampedSettings = (value: unknown): StampedSettings => {
 }
 
 export const parseSyncedSettings = (value: unknown): SyncedSettings => {
-  const { seenShortcuts: _local, ...shared } = parseStampedSettings(value)
+  const {
+    seenShortcuts: _seen,
+    updateRepo: _repo,
+    nativeTitleBar: _bar,
+    ...shared
+  } = parseStampedSettings(value)
   return shared
 }
 

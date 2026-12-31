@@ -10,6 +10,7 @@ export const createSettingsStore = async (
 ) => {
   let saved: StampedSettings = await file.read({ ...DEFAULT_SETTINGS, updatedAt: NEVER })
   let onLocalChange = () => {}
+  let onApplied = (_settings: Settings) => {}
   const settings = (): Settings => {
     const { updatedAt: _date, ...rest } = saved
     return rest
@@ -19,6 +20,7 @@ export const createSettingsStore = async (
   const apply = (next: StampedSettings) => {
     saved = next
     onChange(settings())
+    onApplied(settings())
     return file.write(saved)
   }
   onChange(settings())
@@ -26,6 +28,10 @@ export const createSettingsStore = async (
   return {
     get: settings,
     snapshot,
+    /** Hears about every change, for parts that start after the settings do. */
+    onApplied(listener: (settings: Settings) => void) {
+      onApplied = listener
+    },
     onLocalChange(listener: () => void) {
       onLocalChange = listener
     },
@@ -40,7 +46,8 @@ export const createSettingsStore = async (
     /** Settings from another device, unless they were changed here in the meantime. */
     async replace(next: SyncedSettings) {
       if (next.updatedAt < saved.updatedAt) return
-      await apply({ ...next, seenShortcuts: saved.seenShortcuts })
+      const { seenShortcuts, updateRepo, nativeTitleBar } = saved
+      await apply({ ...next, seenShortcuts, updateRepo, nativeTitleBar })
     }
   }
 }

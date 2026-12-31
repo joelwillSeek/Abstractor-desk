@@ -1,5 +1,6 @@
 import { useDrive } from '../../queries/drive'
 import { useTools } from '../../queries/tools'
+import { useUpdates } from '../../queries/updates'
 import { motion } from 'motion/react'
 import type { Page } from '../../../../shared/types'
 import { useUiStore } from '../../stores/ui'
@@ -16,12 +17,14 @@ export const Sidebar = () => {
   const setSidebarOpen = useUiStore((state) => state.setSidebarOpen)
   const { tools, queued, servers } = useTools()
   const connected = useDrive().sync?.connected ?? false
+  const updateAvailable = useUpdates().updates?.available
 
   const pages: { id: Page; label: string; icon: string; count?: number }[] = [
     { id: 'quick-launch', label: 'Quick Launch', icon: 'rocket_launch', count: tools.length },
     { id: 'auto-run', label: 'Auto Run', icon: 'bolt', count: queued.length },
     { id: 'mcp', label: 'MCP Servers', icon: 'hub', count: servers.length },
     { id: 'drive', label: 'Google Drive', icon: 'add_to_drive' },
+    { id: 'updates', label: 'Updates', icon: 'system_update_alt' },
     { id: 'settings', label: 'Settings', icon: 'settings' },
     ...(import.meta.env.DEV ? [{ id: 'network' as const, label: 'Network', icon: 'lan' }] : [])
   ]
@@ -61,6 +64,7 @@ export const Sidebar = () => {
             >
               {count !== undefined && <Badge>{count}</Badge>}
               {id === 'drive' && <StatusDot on={connected} />}
+              {id === 'updates' && updateAvailable && <Badge variant="primary">New</Badge>}
             </NavItem>
           ))}
         </nav>

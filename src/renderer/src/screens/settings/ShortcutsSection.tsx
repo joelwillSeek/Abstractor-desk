@@ -1,8 +1,4 @@
-import {
-  DEFAULT_SHORTCUTS,
-  SHORTCUT_ACTIONS,
-  type ShortcutId
-} from '../../../../shared/shortcuts'
+import { DEFAULT_SHORTCUTS, SHORTCUT_ACTIONS, type ShortcutId } from '../../../../shared/shortcuts'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { PanelHeader } from '../../components/ui/PanelHeader'
