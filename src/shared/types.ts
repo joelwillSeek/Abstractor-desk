@@ -64,7 +64,7 @@ export const PAGES = ['quick-launch', 'auto-run', 'mcp', 'drive', 'settings'] as
 export type StartPage = (typeof PAGES)[number]
 /** 'network' exists only in development. */
 export type Page = StartPage | 'network'
-export const AUTO_LOCK_MINUTES = [0, 1, 5, 15, 30] as const
+export const AUTO_LOCK_MINUTES = [0, 1, 5, 15, 30, 60] as const
 
 export interface Settings {
   theme: Theme
@@ -85,7 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
   startPage: 'quick-launch',
   showStats: true,
   animations: true,
-  autoLockMinutes: 5,
+  autoLockMinutes: 15,
   shortcuts: DEFAULT_SHORTCUTS,
   seenShortcuts: false
 }
@@ -126,6 +126,9 @@ export interface SyncChoices {
   updatedAt: string
 }
 export type SyncChoice = Exclude<keyof SyncChoices, 'updatedAt'>
+
+/** How a sync ended: something moved, nothing to do, or it did not work. */
+export type SyncResult = 'synced' | 'current' | 'failed'
 
 export interface SyncState {
   choices: SyncChoices

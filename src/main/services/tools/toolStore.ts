@@ -1,5 +1,6 @@
 // The saved tools and MCP servers: kept in memory, written to disk after every change.
 import { createHash, randomUUID } from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import type { Tool, ToolData, ToolInput, ToolView } from '../../../shared/types'
 import { emptyToolData } from '../../validate'
 import type { Storage } from '../storage/storage'
@@ -123,7 +124,7 @@ export class ToolStore {
 
   /** Takes the merged result. Not a local change, so it does not start another sync. */
   replace(next: ToolData) {
-    if (JSON.stringify(next) === JSON.stringify(this.data)) return
+    if (isDeepStrictEqual(next, this.data)) return
     this.data = next
     this.files.tools.write(next).catch((error) => console.error('Could not save the tools', error))
     this.listeners.onChange()

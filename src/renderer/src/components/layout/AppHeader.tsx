@@ -14,7 +14,7 @@ export const AppHeader = () => {
   const setPage = useUiStore((state) => state.setPage)
   const openDialog = useUiStore((state) => state.openDialog)
   const { running, stopAll } = useTools()
-  const { sync } = useDrive()
+  const { sync, syncNow } = useDrive()
   const { dark, update } = useSettings()
 
   return (
@@ -44,6 +44,16 @@ export const AppHeader = () => {
           />
           {sync?.account?.email ?? (sync?.connected ? 'Google Drive' : 'Not connected')}
         </button>
+        {sync?.connected && (
+          <IconButton
+            icon="sync"
+            label={sync.syncing ? 'Syncing…' : 'Sync now'}
+            variant="outline"
+            iconClassName={sync.syncing ? 'animate-spin' : undefined}
+            disabled={sync.syncing}
+            onClick={() => syncNow.mutate()}
+          />
+        )}
         <IconButton
           icon={dark ? 'light_mode' : 'dark_mode'}
           label={dark ? 'Switch to light mode' : 'Switch to dark mode'}

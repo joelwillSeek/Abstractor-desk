@@ -7,6 +7,7 @@ import type {
   Settings,
   Statuses,
   SyncChoice,
+  SyncResult,
   SyncState,
   ToolInput,
   ToolView
@@ -120,7 +121,7 @@ export interface SyncApi {
   state(): Promise<SyncState>
   connect(): Promise<void>
   disconnect(): Promise<void>
-  now(): Promise<void>
+  now(): Promise<SyncResult>
   onChanged(callback: (state: SyncState) => void): Unsubscribe
 }
 

@@ -1,5 +1,6 @@
+import { isDeepStrictEqual } from 'node:util'
 import type { ApiClient } from '../network/apiClient'
-import type { SyncChoice, SyncState } from '../../../shared/types'
+import type { SyncChoice, SyncResult, SyncState } from '../../../shared/types'
 import { emptyToolData, parseToolData } from '../../validate'
 import type { ToolStore } from '../tools/toolStore'
 import { SignInExpired } from './auth'
@@ -31,7 +32,7 @@ export const createSyncEngine = (
     error: null,
     remembered: true
   }
-  let running: Promise<void> | null = null
+  let running: Promise<SyncResult> | null = null
   let again = false
   let purge = false
   let debounce: NodeJS.Timeout | undefined
@@ -41,6 +42,7 @@ export const createSyncEngine = (
     onState(state)
   }
 
+  /** True when something was downloaded or uploaded. */
   const syncOnce = async () => {
     if (!state.account) update({ account: await drive.account() })
     const file = await drive.openFile()
@@ -53,10 +55,13 @@ export const createSyncEngine = (
 
     // Read local data after the download, so edits made meanwhile are kept.
     let tools = emptyToolData()
+    let changed = chosen.changed
     if (on.tools) {
       const local = store().snapshot()
       tools = remote ? mergeData(local, remote) : local
       store().replace(tools)
+      // Merging with itself puts the local copy in the same order, for a fair comparison.
+      changed ||= !isDeepStrictEqual(mergeData(local, local), tools)
     }
 
     const before: Record<string, unknown> = { ...remote }
@@ -72,12 +77,14 @@ export const createSyncEngine = (
         continue
       }
       const result = await mergePart(part, sections[part.key])
+      changed ||= result.changed
       if (result.remote) before[part.key] = result.remote
       if (result.merged) after[part.key] = result.merged
     }
 
-    if (!remote || removing || JSON.stringify(after) !== JSON.stringify(before)) {
+    if (!remote || removing || !isDeepStrictEqual(after, before)) {
       await drive.write(file.id, after)
+      changed = true
     }
     // Kept until it works, in case the connection drops in between.
     purge ||= removing
@@ -85,30 +92,34 @@ export const createSyncEngine = (
       await drive.deleteHistory(file.id)
       purge = false
     }
+    return changed
   }
 
-  const run = async () => {
+  const run = async (): Promise<SyncResult> => {
+    let changed = false
     update({ syncing: true, error: null })
     try {
       do {
         again = false
-        await syncOnce()
+        changed = (await syncOnce()) || changed
       } while (again)
       update({ lastSyncedAt: new Date().toISOString() })
+      return changed ? 'synced' : 'current'
     } catch (error) {
       if (error instanceof SignInExpired) await session.clear()
       update({
         error: (error as Error).message,
         account: session.isSignedIn() ? state.account : null
       })
+      return 'failed'
     } finally {
       running = null
       update({ syncing: false })
     }
   }
 
-  const now = (): Promise<void> => {
-    if (!session.isSignedIn()) return Promise.resolve()
+  const now = (): Promise<SyncResult> => {
+    if (!session.isSignedIn()) return Promise.resolve('failed')
     if (running) {
       again = true
       return running

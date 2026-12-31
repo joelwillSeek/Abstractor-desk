@@ -22,13 +22,15 @@ const hash = (password: string, salt: Buffer) =>
 export const createAppLock = async (
   file: Storage['lock'],
   keychain: Keychain,
-  onChange: (state: LockState) => void
+  onChange: (state: LockState) => void,
+  /** False only under `pnpm dev`, so each restart does not ask for the password. */
+  startLocked = true
 ) => {
   const saved = await file.read()
   let stored: Stored | null = saved ? (JSON.parse(saved.toString('utf8')) as Stored) : null
   const secureStore = await keychain.available()
   const enabled = () => typeof stored?.data === 'string'
-  let locked = enabled()
+  let locked = startLocked && enabled()
   let checking = false
   let onLocalChange = () => {}
 

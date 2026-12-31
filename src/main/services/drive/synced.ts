@@ -1,4 +1,5 @@
 // What syncs besides the tools. Each part is one section of the Drive file; the newest copy wins.
+import { isDeepStrictEqual } from 'node:util'
 import { parseSyncChoices, parseSyncedLock, parseSyncedSettings } from '../../validate'
 import type { AppLock } from '../lock/appLock'
 import type { SettingsStore } from '../storage/settingsStore'
@@ -54,8 +55,7 @@ export const mergePart = async (part: SyncedPart, remoteValue: unknown) => {
   const remote = remoteValue === undefined ? null : part.parse(remoteValue)
   const useLocal = local && (!remote || local.updatedAt > remote.updatedAt)
   const merged = useLocal ? local : remote
-  if (merged && !useLocal && JSON.stringify(merged) !== JSON.stringify(local)) {
-    await part.apply(merged)
-  }
-  return { remote, merged }
+  const changed = Boolean(merged && !useLocal && !isDeepStrictEqual(merged, local))
+  if (changed) await part.apply(merged!)
+  return { remote, merged, changed }
 }
