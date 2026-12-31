@@ -1,9 +1,14 @@
-# Builds Linux, Windows and macOS. Runs only when started by hand: Actions > Build > Run workflow.
+# Builds the platform you pick. Runs only when started by hand: Actions > Build > Run workflow.
 name: Build
 
 on:
   workflow_dispatch:
     inputs:
+      platform:
+        description: Platform to build
+        type: choice
+        options: [Linux, Windows, macOS, All]
+        default: Linux
       version:
         description: Version, such as 1.0.0
         required: true
@@ -13,22 +18,16 @@ on:
 permissions:
   contents: read
 
+env:
+  VERSION: ${{ inputs.version }}
+  TAG: ${{ inputs.tag }}
+  # No signing certificate yet.
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: ubuntu-latest
-            targets: --linux AppImage deb --x64
-          - runner: windows-latest
-            targets: --win nsis --x64
-          - runner: macos-latest
-            targets: --mac dmg --x64 --arm64
-    runs-on: ${{ matrix.runner }}
-    env:
-      VERSION: ${{ inputs.version }}
-      TAG: ${{ inputs.tag }}
+  linux:
+    if: inputs.platform == 'Linux' || inputs.platform == 'All'
+    runs-on: ubuntu-latest
     steps:
       - name: Check the version and tag
         shell: bash
@@ -36,9 +35,8 @@ jobs:
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
           [[ -z "$TAG" || "$TAG" == "v$VERSION" ]] || { echo "::error::Tag must be v$VERSION or empty"; exit 1; }
       - uses: actions/checkout@v6
+      # Takes the pnpm version from "packageManager" in package.json.
       - uses: pnpm/action-setup@v5
-        with:
-          version: 12
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -51,28 +49,86 @@ jobs:
       - name: Package
         shell: bash
         run: >
-          pnpm exec electron-builder --publish never ${{ matrix.targets }}
+          pnpm exec electron-builder --publish never --linux AppImage deb --x64
           "-c.extraMetadata.version=$VERSION"
           "-c.linux.maintainer=$MAINTAINER"
         env:
           # A deb needs a maintainer. GitHub's no-reply address keeps your email private.
           MAINTAINER: ${{ github.repository_owner }} <${{ github.repository_owner }}@users.noreply.github.com>
-          # No signing certificate yet.
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v6
         with:
-          name: abstractor-${{ inputs.version }}-${{ matrix.runner }}
+          name: abstractor-${{ inputs.version }}-linux
           if-no-files-found: error
           path: |
             dist/*.AppImage
             dist/*.deb
+
+  windows:
+    if: inputs.platform == 'Windows' || inputs.platform == 'All'
+    runs-on: windows-latest
+    steps:
+      - name: Check the version and tag
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
+          [[ -z "$TAG" || "$TAG" == "v$VERSION" ]] || { echo "::error::Tag must be v$VERSION or empty"; exit 1; }
+      - uses: actions/checkout@v6
+      # Takes the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          MAIN_VITE_GOOGLE_CLIENT_ID: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_ID }}
+          MAIN_VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_SECRET }}
+      - name: Package
+        shell: bash
+        run: pnpm exec electron-builder --publish never --win nsis --x64 "-c.extraMetadata.version=$VERSION"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: abstractor-${{ inputs.version }}-windows
+          if-no-files-found: error
+          path: |
             dist/*.exe
+
+  mac:
+    if: inputs.platform == 'macOS' || inputs.platform == 'All'
+    runs-on: macos-latest
+    steps:
+      - name: Check the version and tag
+        shell: bash
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
+          [[ -z "$TAG" || "$TAG" == "v$VERSION" ]] || { echo "::error::Tag must be v$VERSION or empty"; exit 1; }
+      - uses: actions/checkout@v6
+      # Takes the pnpm version from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          MAIN_VITE_GOOGLE_CLIENT_ID: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_ID }}
+          MAIN_VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_SECRET }}
+      - name: Package
+        shell: bash
+        run: pnpm exec electron-builder --publish never --mac dmg --x64 --arm64 "-c.extraMetadata.version=$VERSION"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: abstractor-${{ inputs.version }}-mac
+          if-no-files-found: error
+          path: |
             dist/*.dmg
 
-  # Runs only when a tag was given and every platform built.
+  # Runs only when a tag was given and nothing failed. Platforms not picked are skipped.
   release:
-    needs: build
-    if: inputs.tag != ''
+    needs: [linux, windows, mac]
+    if: inputs.tag != '' && !failure() && !cancelled()
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -84,5 +140,4 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
         run: gh release create "$TAG" packages/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

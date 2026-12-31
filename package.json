@@ -3,6 +3,7 @@
   "version": "0.0.1",
   "description": "Desktop launcher for local tools and MCP servers",
   "main": "./out/main/index.js",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "postinstall": "install-electron",
     "dev": "electron-vite dev -w",
