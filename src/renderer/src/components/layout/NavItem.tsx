@@ -7,17 +7,21 @@ interface Props {
   icon: string
   label: string
   active: boolean
+  /** Shows the icon alone; the label stays for screen readers and as a tooltip. */
+  collapsed?: boolean
   onClick: () => void
   children?: ReactNode
 }
 
-export const NavItem = ({ icon, label, active, onClick, children }: Props) => (
+export const NavItem = ({ icon, label, active, collapsed, onClick, children }: Props) => (
   <button
     type="button"
     aria-current={active ? 'page' : undefined}
+    title={collapsed ? label : undefined}
     onClick={onClick}
     className={cn(
-      'relative isolate flex w-full items-center justify-between gap-2 rounded-control px-3 py-2 text-title-sm transition-colors duration-100',
+      'relative isolate flex w-full items-center gap-2 rounded-control py-2 text-title-sm whitespace-nowrap transition-colors duration-100',
+      collapsed ? 'justify-center' : 'justify-between px-3',
       active ? 'text-primary' : 'text-on-surface-variant hover:bg-hover hover:text-on-surface'
     )}
   >
@@ -30,8 +34,8 @@ export const NavItem = ({ icon, label, active, onClick, children }: Props) => (
     )}
     <span className="flex min-w-0 items-center gap-2">
       <Icon name={icon} />
-      {label}
+      <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
     </span>
-    {children}
+    {!collapsed && children}
   </button>
 )

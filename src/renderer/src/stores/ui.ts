@@ -9,6 +9,7 @@ export type Dialog =
 
 interface UiState {
   page: Page
+  /** Kept open with a button. When false it is a strip of icons that opens on hover. */
   sidebarOpen: boolean
   platformFilter: Platform | 'all'
   dialog: Dialog | null
@@ -23,7 +24,7 @@ const wide = () => window.matchMedia('(min-width: 64rem)').matches
 
 export const useUiStore = create<UiState>()((set) => ({
   page: 'quick-launch',
-  sidebarOpen: wide(),
+  sidebarOpen: false,
   platformFilter: 'all',
   dialog: null,
   // On narrow windows the sidebar covers the page, so choosing a page closes it.

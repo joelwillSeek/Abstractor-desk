@@ -45,7 +45,8 @@ export const Workspace = () => {
       </TitleBar>
       <div
         className={cn(
-          'flex-1 overflow-y-auto p-4 transition-[padding] duration-200 sm:p-8',
+          // The left padding leaves room for the icon strip.
+          'flex-1 overflow-y-auto p-4 pl-24 transition-[padding] duration-200 sm:p-8 sm:pl-28',
           sidebarOpen && 'lg:pl-80'
         )}
       >
@@ -59,7 +60,7 @@ export const Workspace = () => {
           </AnimatePresence>
         </main>
       </div>
-      <AnimatePresence initial={false}>{sidebarOpen && <Sidebar />}</AnimatePresence>
+      <Sidebar />
       <AppDialogs />
       <ShortcutListener />
     </>

@@ -1,6 +1,6 @@
 {
   "name": "abstractor",
-  "version": "0.0.1",
+  "version": "0.0.6",
   "description": "Desktop launcher for local tools and MCP servers",
   "main": "./out/main/index.js",
   "desktopName": "abstractor.desktop",
