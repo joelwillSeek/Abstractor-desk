@@ -11,7 +11,7 @@ let quitting = false
 export let tray: Tray
 
 const showWindow = () => {
-  if (!win) return
+  if (!win || win.isDestroyed()) return
   if (win.isMinimized()) win.restore()
   win.show()
   win.focus()
@@ -33,8 +33,12 @@ const main = async () => {
     // Wait until the processes we started have ended.
     event.preventDefault()
     quitting = true
-    // Stopping takes a moment. Let a new copy start meanwhile, as `pnpm dev` does on each change.
-    app.releaseSingleInstanceLock()
+    // `pnpm dev` starts the new copy while this one is still stopping, so let it in. A built app
+    // keeps the lock until it has ended, so two copies never run tools at once.
+    if (import.meta.env.DEV) app.releaseSingleInstanceLock()
+    // Gone at once, so a restart never shows two icons or windows.
+    tray.destroy()
+    win.destroy()
     void services.stop().finally(() => app.quit())
   })
 }

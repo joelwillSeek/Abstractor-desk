@@ -8,7 +8,10 @@ const clean = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(clean)
   if (typeof value !== 'object' || value === null) return value
   return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, SECRET.test(key) ? HIDDEN : clean(item)])
+    Object.entries(value).map(([key, item]) =>
+      // A number is never a secret: Google puts the HTTP status in `code`.
+      [key, SECRET.test(key) && typeof item !== 'number' ? HIDDEN : clean(item)]
+    )
   )
 }
 
