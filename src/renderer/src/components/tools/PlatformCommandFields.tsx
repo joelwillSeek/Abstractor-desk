@@ -5,6 +5,12 @@ import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { TextField } from '../ui/TextField'
 
+const BADGES = {
+  macos: { variant: 'primary', className: '' },
+  linux: { variant: 'neutral', className: '' },
+  windows: { variant: 'neutral', className: 'text-success' }
+} as const
+
 interface Props {
   title: string
   commands: Commands
@@ -53,7 +59,7 @@ export const PlatformCommandFields = ({
           className="flex flex-col gap-2 rounded-control border border-outline-variant bg-card p-2 md:flex-row md:items-start"
         >
           <div className="flex w-44 shrink-0 flex-col items-start gap-1 pt-1">
-            <Badge variant="primary">
+            <Badge {...BADGES[platform]}>
               <Icon name={icon} className="text-[15px]" />
               {label}
             </Badge>

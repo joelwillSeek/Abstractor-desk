@@ -14,7 +14,7 @@ export const ApproveDialog = ({ tool, onClose }: { tool: ToolView; onClose: () =
       onConfirm={() => approve.mutate(tool, { onSuccess: onClose })}
     >
       <p className="text-body-md">
-        These commands came from another device. Approve them only if you recognise them.
+        These commands came from another device or from an agent. Approve them only if you recognise them.
       </p>
       {(['commands', 'stopCommands'] as const).flatMap((field) =>
         platformsWithCommand(tool[field]).map((platform) => (

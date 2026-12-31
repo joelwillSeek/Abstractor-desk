@@ -131,6 +131,14 @@ export interface LogRecord {
   trigger?: RunTrigger
 }
 
+/** The connection agents use. The token is shown so it can be copied into the agent. */
+export interface AgentState {
+  enabled: boolean
+  url: string
+  token: string
+  error: string | null
+}
+
 /** What is kept on Drive. Shared by all devices, so one does not put back what another removed. */
 export interface SyncChoices {
   tools: boolean

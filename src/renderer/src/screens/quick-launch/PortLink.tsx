@@ -12,7 +12,7 @@ export const PortLink = ({ tool, running }: { tool: ToolView; running: boolean }
     <Button
       size="sm"
       icon="open_in_new"
-      className="font-mono text-success"
+      className="bg-muted font-mono text-success hover:bg-success-container hover:text-on-success-container"
       aria-label={`Open localhost:${tool.port}`}
       onClick={() => openPort.mutate(tool.id)}
     >

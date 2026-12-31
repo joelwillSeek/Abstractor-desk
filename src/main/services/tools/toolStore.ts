@@ -60,7 +60,7 @@ export class ToolStore {
   // ----- Changes made by the user -----
 
   /** Adds a tool, or edits the one with the given id. */
-  async save(input: ToolInput, id?: string) {
+  async save(input: ToolInput, id?: string, by: 'user' | 'agent' = 'user') {
     const now = new Date().toISOString()
     const existing = id ? this.get(id) : undefined
     const tool: Tool = {
@@ -70,7 +70,8 @@ export class ToolStore {
       updatedAt: now
     }
     // Commands typed here are trusted. Editing an unapproved tool does not approve it.
-    const trusted = !existing || !this.needsApproval(existing)
+    // An agent's new or changed commands wait for the user; unchanged ones stay approved.
+    const trusted = by === 'user' && (!existing || !this.needsApproval(existing))
 
     this.data.items = [...this.data.items.filter((item) => item.id !== tool.id), tool]
     if (!existing) this.setOrder([tool.id, ...this.data.order], now)

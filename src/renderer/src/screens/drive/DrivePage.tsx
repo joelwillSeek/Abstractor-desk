@@ -13,7 +13,7 @@ export const DrivePage = () => {
     <Card>
       <PanelHeader
         title="Google Drive Sync"
-        description="Keep your tools, MCP servers and auto-run queue the same on every device."
+        description="Keep your tools and auto-run queue the same on every device."
       >
         <Badge variant={sync.connected ? 'success' : 'neutral'}>
           {sync.connected ? 'Connected' : 'Not connected'}

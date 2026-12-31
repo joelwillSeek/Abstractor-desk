@@ -8,8 +8,8 @@ const TITLEBAR_HEIGHT = 36
 
 const overlay = () => ({
   height: TITLEBAR_HEIGHT - 1,
-  color: nativeTheme.shouldUseDarkColors ? '#0F1419' : '#F5F4F0',
-  symbolColor: nativeTheme.shouldUseDarkColors ? '#B8C7D1' : '#4A5963'
+  color: nativeTheme.shouldUseDarkColors ? '#090C10' : '#F9FAFB',
+  symbolColor: nativeTheme.shouldUseDarkColors ? '#9CA3AF' : '#4B5563'
 })
 
 // Each OS keeps what it does well: see the window controls in TitleBar.tsx.
@@ -28,7 +28,7 @@ export const createWindow = (shouldHide: () => boolean, customTitleBar: boolean)
     minHeight: 520,
     icon,
     show: false,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#141A21' : '#FAF9F5',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#0D1117' : '#F3F4F6',
     ...frameOptions(customTitleBar),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),

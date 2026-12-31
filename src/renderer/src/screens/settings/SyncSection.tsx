@@ -5,7 +5,7 @@ import { PanelHeader } from '../../components/ui/PanelHeader'
 import { useDrive } from '../../queries/drive'
 
 const CHOICES: { id: SyncChoice; label: string }[] = [
-  { id: 'tools', label: 'Tools and MCP servers' },
+  { id: 'tools', label: 'Tools' },
   { id: 'settings', label: 'Appearance, shortcuts and auto-lock time' },
   { id: 'lock', label: 'Lock password' }
 ]

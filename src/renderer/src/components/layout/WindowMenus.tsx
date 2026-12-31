@@ -20,7 +20,6 @@ export const WindowMenus = () => {
   const menus: Record<string, MenuItem[]> = {
     File: [
       entry('addTool', 'Add Tool', 'add'),
-      entry('addMcp', 'Add MCP Server', 'hub'),
       entry('openSettings', 'Settings', 'settings'),
       ...(locks ? [entry('lockNow', 'Lock now', 'lock')] : []),
       entry('hideWindow', 'Hide to tray', 'close'),

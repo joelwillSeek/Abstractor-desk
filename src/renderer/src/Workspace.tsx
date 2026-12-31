@@ -31,6 +31,9 @@ const SCREENS: Record<Page, () => ReactNode> = {
   network: import.meta.env.DEV ? NetworkPage : () => null
 }
 
+/** The stats are about running tools, so only the pages that list them show them. */
+const STATS_PAGES: Page[] = ['quick-launch', 'auto-run']
+
 /** The unlocked app. */
 export const Workspace = () => {
   const page = useUiStore((state) => state.page)
@@ -52,7 +55,7 @@ export const Workspace = () => {
       >
         <main className="mx-auto flex max-w-6xl flex-col gap-4">
           <AppHeader />
-          {settings.showStats && <StatStrip />}
+          {settings.showStats && STATS_PAGES.includes(page) && <StatStrip />}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={page} className="flex flex-col gap-4" {...fadeUp}>
               <Screen />

@@ -3,13 +3,15 @@ import { PlatformCommandFields } from '../../components/tools/PlatformCommandFie
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/TextField'
 import { ScheduleCard } from './ScheduleCard'
+import { TemplatePicker } from './TemplatePicker'
 import { useToolForm } from './useToolForm'
 
 export const ToolForm = ({ tool, onClose }: { tool?: ToolView; onClose: () => void }) => {
-  const { fields, set, submit, saving } = useToolForm(tool, onClose)
+  const { fields, set, selected, applyTemplate, submit, saving } = useToolForm(tool, onClose)
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-4">
+      {!tool && <TemplatePicker selected={selected} onPick={applyTemplate} />}
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr]">
         <TextField
           label="Tool Name"

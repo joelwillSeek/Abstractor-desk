@@ -23,7 +23,6 @@ export const useTools = () => {
     statuses,
     running: tools.filter((tool) => statuses[tool.id]?.state === 'running'),
     queued: tools.filter((tool) => tool.trigger !== 'off'),
-    servers: tools.filter((tool) => tool.kind === 'mcp'),
 
     save,
     remove: useMutation({ mutationFn: window.api.tools.remove }),

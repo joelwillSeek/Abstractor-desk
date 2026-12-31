@@ -4,32 +4,33 @@
 
 /* Light values. Dark values override the same names below, so components need no dark: classes. */
 @theme {
-  --color-primary: #3b7190;
-  --color-primary-hover: #31617d;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
   --color-on-primary: #ffffff;
-  --color-success: #006a63;
-  --color-success-container: #d2f4ef;
-  --color-on-success-container: #003733;
+  --color-on-primary-hover: #ffffff;
+  --color-success: #15803d;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
   --color-logo: #376d8e;
   --color-logo-shade: #305f7c;
-  --color-error: #ba1a1a;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  --color-error: #dc2626;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #991b1b;
 
-  --color-page: #faf9f5;
-  --color-chrome: #f5f4f0;
+  --color-page: #f3f4f6;
+  --color-chrome: #f9fafb;
   --color-card: #ffffff;
-  --color-muted: #f5f4f0;
-  --color-hover: #efeeea;
+  --color-muted: #f9fafb;
+  --color-hover: #f3f4f6;
   --color-raised: #ffffff;
-  --color-accent-soft: #e4eff7;
-  --color-on-surface: #1b1c1a;
-  --color-on-surface-variant: #4a5963;
-  --color-outline: #78858f;
-  --color-outline-variant: #e3e2df;
-  --color-inverse: #30312e;
-  --color-on-inverse: #f2f1ed;
-  --color-scrim: rgb(48 49 46 / 40%);
+  --color-accent-soft: #eff6ff;
+  --color-on-surface: #111827;
+  --color-on-surface-variant: #4b5563;
+  --color-outline: #6b7280;
+  --color-outline-variant: #d1d5db;
+  --color-inverse: #1f2937;
+  --color-on-inverse: #f9fafb;
+  --color-scrim: rgb(31 41 55 / 40%);
 
   --font-headline: 'Alata', sans-serif;
   /* The desktop's own font, so text matches other apps. Headings and colors stay ours. */
@@ -73,50 +74,54 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --color-primary: #a6cbe6;
-    --color-primary-hover: #c7e8ff;
-    --color-on-primary: #1d445a;
-    --color-success: #80d5cb;
-    --color-success-container: #007068;
-    --color-on-success-container: #9af0e5;
-    --color-logo: #a6cbe6;
-    --color-logo-shade: #7fabc9;
-    --color-error: #ffb4ab;
-    --color-error-container: #6e2c30;
-    --color-on-error-container: #ffdad6;
+    --color-primary: #3b82f6;
+    --color-primary-hover: #1d4ed8;
+    --color-on-primary: #1e1e1e;
+    --color-on-primary-hover: #eff6ff;
+    --color-success: #22c55e;
+    --color-success-container: #14532d;
+    --color-on-success-container: #dcfce7;
+    --color-logo: #60a5fa;
+    --color-logo-shade: #3b82f6;
+    --color-error: #f87171;
+    --color-error-container: #7f1d1d;
+    --color-on-error-container: #fee2e2;
 
-    --color-page: #141a21;
-    --color-chrome: #0f1419;
-    --color-card: #1a222b;
-    --color-muted: #202934;
-    --color-hover: #28323f;
-    --color-raised: #28323f;
-    --color-accent-soft: #243440;
-    --color-on-surface: #e2e8f0;
-    --color-on-surface-variant: #b8c7d1;
-    --color-outline: #8a99a3;
-    --color-outline-variant: #313d4c;
-    --color-inverse: #e2e8f0;
-    --color-on-inverse: #28323f;
-    --color-scrim: rgb(15 20 25 / 75%);
+    --color-page: #0d1117;
+    --color-chrome: #090c10;
+    --color-card: #161b22;
+    --color-muted: #1c2128;
+    --color-hover: #21262d;
+    --color-raised: #21262d;
+    --color-accent-soft: #1e293b;
+    --color-on-surface: #f0f6fc;
+    --color-on-surface-variant: #9ca3af;
+    --color-outline: #8b949e;
+    --color-outline-variant: #30363d;
+    --color-inverse: #f0f6fc;
+    --color-on-inverse: #161b22;
+    --color-scrim: rgb(9 12 16 / 75%);
   }
 }
 
-/* Accent choices from Settings. Slate is the default above. */
+/* Accent choices from Settings. Blue (stored as `slate`) is the default above. */
 :root[data-accent='teal'] {
   --color-primary: #00696f;
   --color-primary-hover: #004f54;
   --color-accent-soft: #d5f0f1;
+  --color-on-primary-hover: var(--color-on-primary);
 }
 :root[data-accent='indigo'] {
   --color-primary: #4a55a2;
   --color-primary-hover: #353f88;
   --color-accent-soft: #e6e8fa;
+  --color-on-primary-hover: var(--color-on-primary);
 }
 :root[data-accent='rose'] {
   --color-primary: #a23f5f;
   --color-primary-hover: #852b49;
   --color-accent-soft: #fbe5eb;
+  --color-on-primary-hover: var(--color-on-primary);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -125,18 +130,21 @@
     --color-primary-hover: #b0eef2;
     --color-on-primary: #00363a;
     --color-accent-soft: #17393d;
+    --color-on-primary-hover: var(--color-on-primary);
   }
   :root[data-accent='indigo'] {
     --color-primary: #bcc3ff;
     --color-primary-hover: #dfe0ff;
     --color-on-primary: #1c2678;
     --color-accent-soft: #2b3050;
+    --color-on-primary-hover: var(--color-on-primary);
   }
   :root[data-accent='rose'] {
     --color-primary: #ffb1c5;
     --color-primary-hover: #ffd9e1;
     --color-on-primary: #650b2f;
     --color-accent-soft: #432a33;
+    --color-on-primary-hover: var(--color-on-primary);
   }
 }
 

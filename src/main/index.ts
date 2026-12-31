@@ -63,6 +63,7 @@ const main = async () => {
   tray = createTray(showWindow, () => app.quit())
   app.on('activate', showWindow)
   await services.start()
+  await services.agent.start()
 
   app.on('before-quit', (event) => {
     if (quitting) return
@@ -75,7 +76,10 @@ const main = async () => {
     // Gone at once, so a restart never shows two icons or windows.
     tray.destroy()
     win.destroy()
-    void services.stop().finally(() => app.quit())
+    void services.agent
+      .stop()
+      .then(() => services.stop())
+      .finally(() => app.quit())
   })
 }
 

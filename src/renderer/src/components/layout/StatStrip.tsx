@@ -26,15 +26,17 @@ export const StatStrip = () => {
         value={`${running.length} / ${tools.length}`}
         detail="Active in workspace"
         icon="play_circle"
+        tone="running"
       />
-      <StatCard label="Auto-Run Queue" value={queued.length} detail="Launch or schedule" icon="bolt" />
+      <StatCard label="Auto-Run Queue" value={queued.length} detail="Launch or schedule" icon="bolt" tone="accent" />
       <StatCard
         label="Listening Ports"
         value={ports.length}
         detail={ports.join(', ') || 'None'}
         icon="lan"
+        tone="success"
       />
-      <StatCard label="Google Drive" {...drive} />
+      <StatCard label="Google Drive" tone="success" {...drive} />
     </section>
   )
 }

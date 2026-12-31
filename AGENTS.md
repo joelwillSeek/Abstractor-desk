@@ -31,7 +31,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 - `src/shared/`: types, the IPC channel list and presets. No Node.js, Electron or React imports.
 - `src/main/`: main process. `app/` holds the window, tray and hardening, `ipc/` the handlers.
-- `src/main/services/`: one folder per part (`tools/`, `drive/`, `lock/`, `storage/`, `network/`, `updates/`), each set up by its `index.ts`.
+- `src/main/services/`: one folder per part (`tools/`, `agent/`, `drive/`, `lock/`, `storage/`, `network/`, `updates/`), each set up by its `index.ts`.
 - `src/preload/`: the bridge. `api/` has one file per domain of `window.api`.
 - `src/renderer/src/components/ui/`: generic components with no store or query access.
 - `src/renderer/src/components/layout/`: the app frame.
@@ -90,7 +90,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 1. Single responsibility: one component, hook, store or service per file, with one reason to change. UI draws, stores hold state, main-process services do OS work.
 2. Open/closed: extend through `variant` props, `children` and lookup tables, not new `if` chains in shared components.
 3. Liskov: wrappers accept the props of the element they wrap (`ComponentProps<'button'>`) and behave like it.
-4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `network`, `updates`, `logs`).
+4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `network`, `updates`, `logs`, `agent`).
 5. Dependency inversion: components depend on query hooks, stores and typed contracts in `src/shared/`, never on IPC. Services receive dependencies (file path, callbacks) as arguments.
 
 ### State
@@ -132,7 +132,8 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 5. Event subscriptions in preload pass only the payload and return an unsubscribe function.
 6. Use async Node APIs in main. Track every started process and stop it on quit.
 7. A command that arrives through sync must not run until the user approves it on that device.
-8. While the app is locked, main answers only the channels in `OPEN_WHEN_LOCKED` and pushes no data to the page.
+8. Agents control the app through the local MCP server in `services/agent/`: off by default, this computer only, token required. A command an agent adds or changes needs approval like a synced one, and agents get no way to approve or delete.
+9. While the app is locked, main answers only the channels in `OPEN_WHEN_LOCKED` and pushes no data to the page.
 
 ### electron-vite
 

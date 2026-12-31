@@ -15,7 +15,6 @@ export const useAppActions = (): Record<ShortcutId, () => void> => {
 
   return {
     addTool: () => openDialog({ type: 'add-tool' }),
-    addMcp: () => openDialog({ type: 'add-mcp' }),
     showShortcuts: () => openDialog({ type: 'shortcuts' }),
     startQueue: () => startQueue.mutate(),
     stopAll: () => stopAll.mutate(),

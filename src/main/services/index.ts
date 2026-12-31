@@ -1,8 +1,10 @@
 // Builds the services and connects them. Each folder here sets up its own part.
 import { app, type BrowserWindow } from 'electron'
+import { createAgent } from './agent'
 import { createBackground } from './background'
 import { createDrive } from './drive'
 import { createLock } from './lock'
+import { keychain } from './lock/keychain'
 import { createNetwork } from './network'
 import { createPageSender } from './pageSender'
 import { createSettings } from './storage/settingsStore'
@@ -19,10 +21,11 @@ export const createServices = async (win: () => BrowserWindow) => {
   const { http, networkLog } = createNetwork(page, lock)
   const drive = await createDrive(storage, page, lock, settings, http)
   const tools = await createTools(storage, page, lock, drive)
+  const agent = await createAgent(storage.agent, keychain, tools, lock.isLocked)
   const updates = createUpdates(http, page, lock, settings)
   const background = createBackground({ lock, settings, drive, tools, updates })
 
-  return { lock, settings, networkLog, sync: drive.sync, updates, ...tools, ...background }
+  return { agent, lock, settings, networkLog, sync: drive.sync, updates, ...tools, ...background }
 }
 
 export type Services = Awaited<ReturnType<typeof createServices>>

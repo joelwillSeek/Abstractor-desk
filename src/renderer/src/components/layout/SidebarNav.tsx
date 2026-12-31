@@ -11,14 +11,14 @@ import { NavItem } from './NavItem'
 export const SidebarNav = ({ collapsed }: { collapsed: boolean }) => {
   const page = useUiStore((state) => state.page)
   const setPage = useUiStore((state) => state.setPage)
-  const { tools, queued, servers } = useTools()
+  const { tools, queued } = useTools()
   const connected = useDrive().sync?.connected ?? false
   const updateAvailable = useUpdates().updates?.available
 
   const pages: { id: Page; label: string; icon: string; count?: number }[] = [
     { id: 'quick-launch', label: 'Quick Launch', icon: 'rocket_launch', count: tools.length },
     { id: 'auto-run', label: 'Auto Run', icon: 'bolt', count: queued.length },
-    { id: 'mcp', label: 'MCP Servers', icon: 'hub', count: servers.length },
+    { id: 'mcp', label: 'MCP Server', icon: 'hub' },
     { id: 'drive', label: 'Google Drive', icon: 'add_to_drive' },
     { id: 'updates', label: 'Updates', icon: 'system_update_alt' },
     { id: 'settings', label: 'Settings', icon: 'settings' },
@@ -36,7 +36,7 @@ export const SidebarNav = ({ collapsed }: { collapsed: boolean }) => {
           active={page === id}
           onClick={() => setPage(id)}
         >
-          {count !== undefined && <Badge>{count}</Badge>}
+          {count !== undefined && <Badge className={page === id ? 'bg-card text-on-surface' : undefined}>{count}</Badge>}
           {id === 'drive' && <StatusDot on={connected} />}
           {id === 'updates' && updateAvailable && <Badge variant="primary">New</Badge>}
         </NavItem>

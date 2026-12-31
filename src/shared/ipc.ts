@@ -1,5 +1,6 @@
 import type { ShortcutId } from './shortcuts'
 import type {
+  AgentState,
   LockState,
   ExportAction,
   ExportFormat,
@@ -35,6 +36,10 @@ export const TO_SYSTEM = {
   toolsStartQueue: 'tools:start-queue',
   toolsStatuses: 'tools:statuses',
   toolsOpenPort: 'tools:open-port',
+  agentState: 'agent:state',
+  agentSetEnabled: 'agent:set-enabled',
+  agentResetToken: 'agent:reset-token',
+  agentCopy: 'agent:copy',
   settingsGet: 'settings:get',
   settingsSet: 'settings:set',
   lockState: 'lock:state',
@@ -128,6 +133,14 @@ export interface LockApi {
   onChanged(callback: (state: LockState) => void): Unsubscribe
 }
 
+export interface AgentApi {
+  state: () => Promise<AgentState>
+  setEnabled: (enabled: boolean) => Promise<AgentState>
+  resetToken: () => Promise<AgentState>
+  /** Puts what an agent needs to connect on the clipboard. */
+  copy: (what: 'command' | 'json') => Promise<void>
+}
+
 export interface SyncApi {
   /** Turning a part off removes it from Drive. Every device keeps its copy. */
   setChoice(choice: SyncChoice, on: boolean): Promise<void>
@@ -170,6 +183,7 @@ export interface Api {
   tools: ToolsApi
   settings: SettingsApi
   sync: SyncApi
+  agent: AgentApi
   lock: LockApi
   network: NetworkApi
   updates: UpdatesApi

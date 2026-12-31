@@ -2,6 +2,7 @@ export const keys = {
   tools: ['tools'] as const,
   statuses: ['statuses'] as const,
   sync: ['sync'] as const,
+  agent: ['agent'] as const,
   settings: ['settings'] as const,
   lock: ['lock'] as const,
   updates: ['updates'] as const,

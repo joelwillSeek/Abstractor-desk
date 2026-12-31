@@ -34,7 +34,6 @@ export const setAppMenu = (settings: Settings, { run, setTheme, openLogs }: Hand
       label: '&File',
       submenu: [
         entry('addTool', 'Add Tool'),
-        entry('addMcp', 'Add MCP Server'),
         { type: 'separator' },
         entry('openSettings', 'Settings'),
         entry('lockNow', 'Lock Now'),

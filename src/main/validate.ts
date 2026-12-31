@@ -35,7 +35,7 @@ const record = (value: unknown, what: string): Record<string, unknown> =>
 const text = (value: unknown, what: string, max: number): string =>
   typeof value === 'string' && value.length <= max && !value.includes('\0') ? value : fail(what)
 
-const oneOf = <T extends string>(value: unknown, options: readonly T[], what: string): T =>
+export const oneOf = <T extends string>(value: unknown, options: readonly T[], what: string): T =>
   options.find((option) => option === value) ?? fail(what)
 
 const isoDate = (value: unknown, what: string) => {
@@ -72,6 +72,14 @@ const parsePort = (value: unknown): number | null => {
   return Number.isInteger(value) && (value as number) > 0 && (value as number) < 65536
     ? (value as number)
     : fail('port')
+}
+
+export const parseAgentSettings = (value: unknown) => {
+  const source = record(value, 'agent settings')
+  return {
+    enabled: source.enabled === true,
+    token: source.token == null ? null : text(source.token, 'token', 2000)
+  }
 }
 
 export const parseToolInput = (value: unknown): ToolInput => {

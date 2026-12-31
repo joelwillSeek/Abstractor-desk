@@ -103,22 +103,3 @@ export const TOOL_PRESETS: Preset[] = [
     windows: 'wsl -d Ubuntu -- sudo service docker start'
   })
 ]
-
-const mcp = (presetId: string, name: string, commands: Commands) =>
-  preset(presetId, name, commands, { kind: 'mcp', transport: 'stdio' })
-
-export const MCP_PRESETS: Preset[] = [
-  mcp('mcp-filesystem', 'Filesystem MCP', {
-    macos: 'npx -y @modelcontextprotocol/server-filesystem ~/Workspace',
-    linux: 'npx -y @modelcontextprotocol/server-filesystem ~/Workspace',
-    windows: 'npx.cmd -y @modelcontextprotocol/server-filesystem %USERPROFILE%\\Workspace'
-  }),
-  mcp('mcp-github', 'GitHub MCP', {
-    ...same('npx -y @modelcontextprotocol/server-github'),
-    windows: 'npx.cmd -y @modelcontextprotocol/server-github'
-  }),
-  mcp('mcp-postgres', 'Postgres MCP', {
-    ...same('npx -y @modelcontextprotocol/server-postgres postgresql://localhost:5432/app'),
-    windows: 'npx.cmd -y @modelcontextprotocol/server-postgres postgresql://localhost:5432/app'
-  })
-]

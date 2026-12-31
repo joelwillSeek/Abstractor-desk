@@ -2,6 +2,7 @@
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
+  parseAgentSettings,
   parseApprovals,
   parseStampedSettings,
   parseSyncChoices,
@@ -62,6 +63,8 @@ export const createStorage = (folder: string) => ({
   /** Synced commands approved on this device. Never synced. */
   approvals: createJsonFile(join(folder, 'approvals.json'), parseApprovals),
   settings: createJsonFile(join(folder, 'settings.json'), parseStampedSettings),
+  /** Whether agents may connect, and their token encrypted by the keychain. Never synced. */
+  agent: createJsonFile(join(folder, 'agent.json'), parseAgentSettings),
   /** Which parts are kept on Drive. */
   syncChoices: createJsonFile(join(folder, 'sync.json'), parseSyncChoices),
   /** The password hash, encrypted by the keychain. */

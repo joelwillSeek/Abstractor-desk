@@ -1,3 +1,4 @@
+import { registerAgentHandlers } from './agent'
 import type { BrowserWindow } from 'electron'
 import type { Services } from '../services'
 import { createHandle } from './handle'
@@ -12,11 +13,12 @@ import { registerWindowHandlers } from './window'
 
 /** Connects every request from the page to the service that answers it. */
 export const registerIpc = (win: () => BrowserWindow, services: Services) => {
-  const { log, sync, store, runner, actions, settings, lock, networkLog, updates } = services
+  const { log, sync, store, runner, actions, settings, lock, networkLog, updates, agent } = services
   const handle = createHandle(win, lock.isLocked)
 
   registerWindowHandlers(handle, win)
   registerToolHandlers(handle, store, runner, actions)
+  registerAgentHandlers(handle, agent)
   registerSyncHandlers(handle, sync)
   registerLogHandlers(handle, log)
   registerSettingsHandlers(handle, settings)

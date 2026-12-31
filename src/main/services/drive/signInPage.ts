@@ -16,9 +16,9 @@ export const signInPage = (signedIn: boolean) => {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · Abstractor</title>
 <style>
-  :root { color-scheme: light dark; --bg: #faf9f5; --card: #fff; --line: #e3e1da; --text: #1d252c; --soft: #5b6a74 }
+  :root { color-scheme: light dark; --bg: #f3f4f6; --card: #fff; --line: #d1d5db; --text: #111827; --soft: #4b5563 }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #141a21; --card: #1b232c; --line: #2c3742; --text: #e6edf2; --soft: #9fb0bc }
+    :root { --bg: #0d1117; --card: #161b22; --line: #30363d; --text: #f0f6fc; --soft: #9ca3af }
   }
   body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg);
     color: var(--text); font: 16px/1.5 system-ui, sans-serif }

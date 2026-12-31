@@ -9,14 +9,14 @@ import { useSettings } from '../../queries/settings'
 const PAGE_LABELS: Record<StartPage, string> = {
   'quick-launch': 'Quick Launch',
   'auto-run': 'Auto Run',
-  mcp: 'MCP Servers',
+  mcp: 'MCP Server',
   drive: 'Google Drive',
   settings: 'Settings'
 }
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
 const options = <T extends string>(values: readonly T[]) =>
-  values.map((value) => ({ value, label: capitalize(value) }))
+  values.map((value) => ({ value, label: value === 'slate' ? 'Blue' : capitalize(value) }))
 
 export const AppearanceSection = () => {
   const { settings, update } = useSettings()

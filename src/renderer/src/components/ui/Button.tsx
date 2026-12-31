@@ -3,9 +3,9 @@ import { cn } from './cn'
 import { Icon } from './Icon'
 
 const VARIANTS = {
-  primary: 'bg-primary text-on-primary border-transparent hover:bg-primary-hover',
+  primary: 'bg-primary text-on-primary border-transparent hover:bg-primary-hover hover:text-on-primary-hover',
   secondary: 'bg-card text-on-surface border-outline-variant hover:bg-hover',
-  danger: 'bg-card text-error border-outline-variant hover:bg-error-container'
+  danger: 'bg-card text-error border-outline-variant hover:bg-error-container hover:text-on-error-container'
 }
 const SIZES = {
   md: 'px-3 py-2 text-label-lg',
