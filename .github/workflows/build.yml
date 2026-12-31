@@ -9,18 +9,15 @@ on:
         type: choice
         options: [Linux, Windows, macOS, All]
         default: Linux
-      version:
-        description: Version, such as 1.0.0
-        required: true
-      tag:
-        description: Release tag, such as v1.0.0. Leave empty to build without publishing.
+      publish:
+        description: Publish as a release
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 env:
-  VERSION: ${{ inputs.version }}
-  TAG: ${{ inputs.tag }}
   # No signing certificate yet.
   CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
@@ -28,12 +25,9 @@ jobs:
   linux:
     if: inputs.platform == 'Linux' || inputs.platform == 'All'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Check the version and tag
-        shell: bash
-        run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
-          [[ -z "$TAG" || "$TAG" == "v$VERSION" ]] || { echo "::error::Tag must be v$VERSION or empty"; exit 1; }
       - uses: actions/checkout@v6
       # Takes the pnpm version from "packageManager" in package.json.
       - uses: pnpm/action-setup@v5
@@ -42,6 +36,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The next number after the newest release. Nothing is committed: the release tag records it.
+      - id: version
+        shell: bash
+        run: echo "version=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
       - run: pnpm build
         env:
           MAIN_VITE_GOOGLE_CLIENT_ID: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_ID }}
@@ -50,14 +48,13 @@ jobs:
         shell: bash
         run: >
           pnpm exec electron-builder --publish never --linux AppImage deb --x64
-          "-c.extraMetadata.version=$VERSION"
           "-c.linux.maintainer=$MAINTAINER"
         env:
           # A deb needs a maintainer. GitHub's no-reply address keeps your email private.
           MAINTAINER: ${{ github.repository_owner }} <${{ github.repository_owner }}@users.noreply.github.com>
       - uses: actions/upload-artifact@v6
         with:
-          name: abstractor-${{ inputs.version }}-linux
+          name: abstractor-${{ steps.version.outputs.version }}-linux
           if-no-files-found: error
           path: |
             dist/*.AppImage
@@ -66,12 +63,9 @@ jobs:
   windows:
     if: inputs.platform == 'Windows' || inputs.platform == 'All'
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Check the version and tag
-        shell: bash
-        run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
-          [[ -z "$TAG" || "$TAG" == "v$VERSION" ]] || { echo "::error::Tag must be v$VERSION or empty"; exit 1; }
       - uses: actions/checkout@v6
       # Takes the pnpm version from "packageManager" in package.json.
       - uses: pnpm/action-setup@v5
@@ -80,16 +74,20 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The next number after the newest release. Nothing is committed: the release tag records it.
+      - id: version
+        shell: bash
+        run: echo "version=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
       - run: pnpm build
         env:
           MAIN_VITE_GOOGLE_CLIENT_ID: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_ID }}
           MAIN_VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_SECRET }}
       - name: Package
         shell: bash
-        run: pnpm exec electron-builder --publish never --win nsis --x64 "-c.extraMetadata.version=$VERSION"
+        run: pnpm exec electron-builder --publish never --win nsis --x64
       - uses: actions/upload-artifact@v6
         with:
-          name: abstractor-${{ inputs.version }}-windows
+          name: abstractor-${{ steps.version.outputs.version }}-windows
           if-no-files-found: error
           path: |
             dist/*.exe
@@ -97,12 +95,9 @@ jobs:
   mac:
     if: inputs.platform == 'macOS' || inputs.platform == 'All'
     runs-on: macos-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - name: Check the version and tag
-        shell: bash
-        run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Version must look like 1.0.0"; exit 1; }
-          [[ -z "$TAG" || "$TAG" == "v$VERSION" ]] || { echo "::error::Tag must be v$VERSION or empty"; exit 1; }
       - uses: actions/checkout@v6
       # Takes the pnpm version from "packageManager" in package.json.
       - uses: pnpm/action-setup@v5
@@ -111,24 +106,28 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The next number after the newest release. Nothing is committed: the release tag records it.
+      - id: version
+        shell: bash
+        run: echo "version=$(node scripts/version.mjs)" >> "$GITHUB_OUTPUT"
       - run: pnpm build
         env:
           MAIN_VITE_GOOGLE_CLIENT_ID: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_ID }}
           MAIN_VITE_GOOGLE_CLIENT_SECRET: ${{ secrets.MAIN_VITE_GOOGLE_CLIENT_SECRET }}
       - name: Package
         shell: bash
-        run: pnpm exec electron-builder --publish never --mac dmg --x64 --arm64 "-c.extraMetadata.version=$VERSION"
+        run: pnpm exec electron-builder --publish never --mac dmg --x64 --arm64
       - uses: actions/upload-artifact@v6
         with:
-          name: abstractor-${{ inputs.version }}-mac
+          name: abstractor-${{ steps.version.outputs.version }}-mac
           if-no-files-found: error
           path: |
             dist/*.dmg
 
-  # Runs only when a tag was given and nothing failed. Platforms not picked are skipped.
+  # Runs only when publishing was ticked and nothing failed. Platforms not picked are skipped.
   release:
     needs: [linux, windows, mac]
-    if: inputs.tag != '' && !failure() && !cancelled()
+    if: inputs.publish && !failure() && !cancelled()
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -140,4 +139,5 @@ jobs:
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: v${{ needs.linux.outputs.version || needs.windows.outputs.version || needs.mac.outputs.version }}
         run: gh release create "$TAG" packages/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes

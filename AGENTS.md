@@ -52,7 +52,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 - `pnpm typecheck`: check types
 - `pnpm build`: typecheck, then build into `out/`
 - `pnpm start`: run the built app
-- Versions: patch and minor run 0 to 12, then carry over. `pnpm dist` counts from the newest release tag or `package.json`, whichever is higher (`scripts/version.mjs`). The Build workflow takes the version you type.
+- Versions: patch and minor run 0 to 12, then carry over. `pnpm dist` and the Build workflow count from the newest release tag or `package.json`, whichever is higher (`scripts/version.mjs`).
 - `pnpm dist`: ask for the OS and format, then package into `dist/`; `pnpm dist linux deb` skips the questions
 
 ## Laws
