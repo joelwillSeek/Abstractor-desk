@@ -45,6 +45,9 @@ const listenToMain = () => {
       void queryClient.invalidateQueries({ queryKey: keys.tools })
       void queryClient.invalidateQueries({ queryKey: keys.statuses })
     }),
+    window.api.sudo.onNeeded((id, action) =>
+      useUiStore.getState().openDialog({ type: 'sudo', id, action })
+    ),
     window.api.tools.onStatus((statuses) => queryClient.setQueryData(keys.statuses, statuses)),
     window.api.sync.onChanged((state) => queryClient.setQueryData(keys.sync, state)),
     window.api.window.onMaximizedChange((value) => queryClient.setQueryData(keys.maximized, value))

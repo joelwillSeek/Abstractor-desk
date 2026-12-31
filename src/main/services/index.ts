@@ -9,6 +9,7 @@ import { createNetwork } from './network'
 import { createPageSender } from './pageSender'
 import { createSettings } from './storage/settingsStore'
 import { createStorage } from './storage/storage'
+import { createSudo } from './sudo'
 import { createTools } from './tools'
 import { createUpdates } from './updates'
 
@@ -20,12 +21,18 @@ export const createServices = async (win: () => BrowserWindow) => {
   const settings = await createSettings(storage)
   const { http, networkLog } = createNetwork(page, lock)
   const drive = await createDrive(storage, page, lock, settings, http)
-  const tools = await createTools(storage, page, lock, drive)
+  const sudo = await createSudo()
+  lock.onLock(sudo.forget)
+  const showWindow = () => {
+    win().show()
+    win().focus()
+  }
+  const tools = await createTools(storage, page, lock, drive, sudo, showWindow)
   const agent = await createAgent(storage.agent, keychain, tools, lock.isLocked)
   const updates = createUpdates(http, page, lock, settings)
   const background = createBackground({ lock, settings, drive, tools, updates })
 
-  return { agent, lock, settings, networkLog, sync: drive.sync, updates, ...tools, ...background }
+  return { agent, sudo, lock, settings, networkLog, sync: drive.sync, updates, ...tools, ...background }
 }
 
 export type Services = Awaited<ReturnType<typeof createServices>>

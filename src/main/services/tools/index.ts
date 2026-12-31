@@ -1,6 +1,7 @@
 import { TO_RENDERER } from '../../../shared/ipc'
 import { toPlatform } from '../../../shared/platform'
 import type { Drive } from '../drive'
+import type { Sudo } from '../sudo'
 import type { AppLock } from '../lock/appLock'
 import type { PageSender } from '../pageSender'
 import type { Storage } from '../storage/storage'
@@ -13,7 +14,9 @@ export const createTools = async (
   storage: Storage,
   page: PageSender,
   lock: AppLock,
-  drive: Drive
+  drive: Drive,
+  sudo: Sudo,
+  showWindow: () => void
 ) => {
   // A locked app sends no data to the page.
   const send: PageSender = (channel, ...args) => {
@@ -37,6 +40,11 @@ export const createTools = async (
     log,
     tools: () => store.list(),
     isApproved: (tool) => !store.needsApproval(tool),
+    sudo,
+    onSudoNeeded: (toolId, action) => {
+      showWindow()
+      send(TO_RENDERER.sudoNeeded, toolId, action)
+    },
     onStatus: (statuses) => send(TO_RENDERER.toolsStatus, statuses)
   })
   const actions = createToolActions(store, runner, log)

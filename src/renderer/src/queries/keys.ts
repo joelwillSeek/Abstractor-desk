@@ -3,6 +3,7 @@ export const keys = {
   statuses: ['statuses'] as const,
   sync: ['sync'] as const,
   agent: ['agent'] as const,
+  sudo: ['sudo'] as const,
   settings: ['settings'] as const,
   lock: ['lock'] as const,
   updates: ['updates'] as const,

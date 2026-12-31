@@ -52,23 +52,21 @@ export const PlatformCommandFields = ({
       </Button>
     </div>
     {PLATFORMS.map((platform) => {
-      const { label, icon, shell } = PLATFORM_META[platform]
+      const { label, icon } = PLATFORM_META[platform]
       return (
         <div
           key={platform}
           className="flex flex-col gap-2 rounded-control border border-outline-variant bg-card p-2 md:flex-row md:items-start"
         >
-          <div className="flex w-44 shrink-0 flex-col items-start gap-1 pt-1">
+          <div className="flex w-28 shrink-0 pt-2">
             <Badge {...BADGES[platform]}>
               <Icon name={icon} className="text-[15px]" />
               {label}
             </Badge>
-            <span className="font-mono text-mono-sm text-on-surface-variant">{shell}</span>
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <TextField
-              label={`${label} command`}
-              hideLabel
+              label={`${label} start command`}
               mono
               placeholder={placeholders[platform]}
               value={commands[platform]}
@@ -76,10 +74,9 @@ export const PlatformCommandFields = ({
             />
             {stopCommands && onStopChange && (
               <TextField
-                label={`${label} stop command`}
-                hideLabel
+                label={`${label} stop command (optional)`}
                 mono
-                placeholder="Stop command (only if the command above exits on its own)"
+                placeholder="Leave empty for a one-time command"
                 value={stopCommands[platform]}
                 onChange={(event) =>
                   onStopChange({ ...stopCommands, [platform]: event.target.value })

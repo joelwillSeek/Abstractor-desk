@@ -31,7 +31,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 - `src/shared/`: types, the IPC channel list and presets. No Node.js, Electron or React imports.
 - `src/main/`: main process. `app/` holds the window, tray and hardening, `ipc/` the handlers.
-- `src/main/services/`: one folder per part (`tools/`, `agent/`, `drive/`, `lock/`, `storage/`, `network/`, `updates/`), each set up by its `index.ts`.
+- `src/main/services/`: one folder per part (`tools/`, `sudo/`, `agent/`, `drive/`, `lock/`, `storage/`, `network/`, `updates/`), each set up by its `index.ts`.
 - `src/preload/`: the bridge. `api/` has one file per domain of `window.api`.
 - `src/renderer/src/components/ui/`: generic components with no store or query access.
 - `src/renderer/src/components/layout/`: the app frame.
@@ -76,7 +76,8 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 
 1. Every file in `userData` is declared in `src/main/services/storage/storage.ts`. Services receive the file they need and never build a data path.
 2. Secrets are encrypted with the system keychain (`safeStorage`) before they are written. One exception, chosen by the owner: the Drive file carries the lock password's salted hash, so every device has the same password.
-3. Tools, settings and the lock password sync, and the user can turn each off, which deletes it from Drive. The Google token, command approvals and activity logs never leave the device.
+3. The administrator password for `sudo` is kept in memory only, never written or synced, and forgotten on lock and quit. A run an agent asks for gets it only after the user confirms.
+4. Tools, settings and the lock password sync, and the user can turn each off, which deletes it from Drive. The Google token, command approvals and activity logs never leave the device.
 
 ### HTTP
 
@@ -90,7 +91,7 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 1. Single responsibility: one component, hook, store or service per file, with one reason to change. UI draws, stores hold state, main-process services do OS work.
 2. Open/closed: extend through `variant` props, `children` and lookup tables, not new `if` chains in shared components.
 3. Liskov: wrappers accept the props of the element they wrap (`ComponentProps<'button'>`) and behave like it.
-4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `network`, `updates`, `logs`, `agent`).
+4. Interface segregation: pass only the fields a component uses. `window.api` is split by domain (`window`, `tools`, `settings`, `sync`, `lock`, `network`, `updates`, `logs`, `agent`, `sudo`).
 5. Dependency inversion: components depend on query hooks, stores and typed contracts in `src/shared/`, never on IPC. Services receive dependencies (file path, callbacks) as arguments.
 
 ### State
@@ -159,3 +160,5 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 2. Keep changes small and limited to the request.
 3. Run `pnpm build` before calling work finished, and report failures honestly.
 4. Commit or push only when the owner asks.
+5. Write code a person can read at a glance: clear names, one step per line, and small named functions. No code packed into one long line or string. Say in a comment why, not what.
+6. Change files directly, one visible change at a time. A script the project needs is written for Node, never Python or another language.

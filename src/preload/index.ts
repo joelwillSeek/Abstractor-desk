@@ -5,6 +5,7 @@ import { lockApi } from './api/lock'
 import { logsApi } from './api/logs'
 import { networkApi } from './api/network'
 import { settingsApi } from './api/settings'
+import { sudoApi } from './api/sudo'
 import { syncApi } from './api/sync'
 import { toolsApi } from './api/tools'
 import { updatesApi } from './api/updates'
@@ -15,6 +16,7 @@ const api: Api = {
   window: windowApi,
   tools: toolsApi,
   agent: agentApi,
+  sudo: sudoApi,
   settings: settingsApi,
   sync: syncApi,
   lock: lockApi,

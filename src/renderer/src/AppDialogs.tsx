@@ -5,6 +5,7 @@ import { ActivityLogModal } from './screens/activity-log/ActivityLogModal'
 import { AddToolModal } from './screens/add-tool/AddToolModal'
 import { ShortcutsDialog } from './components/shortcuts/ShortcutsDialog'
 import { useSettings } from './queries/settings'
+import { SudoDialog } from './screens/sudo/SudoDialog'
 import { useTools } from './queries/tools'
 import { useUiStore, type Dialog } from './stores/ui'
 
@@ -36,6 +37,9 @@ const OpenDialog = ({ dialog }: { dialog: Dialog }) => {
 
   const tool = tools.find((item) => item.id === dialog.id)
   if (!tool) return null
+  if (dialog.type === 'sudo') {
+    return <SudoDialog tool={tool} action={dialog.action} onClose={close} />
+  }
   if (dialog.type === 'logs') return <ActivityLogModal tool={tool} onClose={close} />
   if (dialog.type === 'delete') return <DeleteDialog tool={tool} onClose={close} />
   if (dialog.type === 'approve') return <ApproveDialog tool={tool} onClose={close} />

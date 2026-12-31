@@ -36,6 +36,7 @@ export const createAppLock = async (
 
   const state = (): LockState => ({ enabled: enabled(), locked, secureStore })
   const changed = () => onChange(state())
+  const lockListeners: (() => void)[] = []
 
   /** The stored salt and hash, or null when there is no password. */
   const readPassword = async (): Promise<SyncedLock['password']> => {
@@ -113,9 +114,11 @@ export const createAppLock = async (
       await write(next.password, next.updatedAt)
     },
 
+    onLock: (listener: () => void) => void lockListeners.push(listener),
     lock() {
       if (!enabled() || locked) return
       locked = true
+      lockListeners.forEach((listener) => listener())
       changed()
     },
 

@@ -36,6 +36,9 @@ export const TO_SYSTEM = {
   toolsStartQueue: 'tools:start-queue',
   toolsStatuses: 'tools:statuses',
   toolsOpenPort: 'tools:open-port',
+  sudoState: 'sudo:state',
+  sudoUnlock: 'sudo:unlock',
+  sudoForget: 'sudo:forget',
   agentState: 'agent:state',
   agentResetToken: 'agent:reset-token',
   agentCopy: 'agent:copy',
@@ -75,7 +78,8 @@ export const TO_RENDERER = {
   syncChanged: 'sync:changed',
   networkAdded: 'network:added',
   updatesChanged: 'updates:changed',
-  logsAppended: 'logs:appended'
+  logsAppended: 'logs:appended',
+  sudoNeeded: 'sudo:needed'
 } as const
 
 export type SystemChannel = (typeof TO_SYSTEM)[keyof typeof TO_SYSTEM]
@@ -132,6 +136,16 @@ export interface LockApi {
   onChanged(callback: (state: LockState) => void): Unsubscribe
 }
 
+export interface SudoApi {
+  /** True while the administrator password is held. */
+  remembered: () => Promise<boolean>
+  /** False when the password is wrong. */
+  unlock: (password: string) => Promise<boolean>
+  forget: () => Promise<void>
+  /** A command asked for the password and was not given it. */
+  onNeeded: (callback: (toolId: string, action: 'start' | 'stop') => void) => () => void
+}
+
 export interface AgentApi {
   state: () => Promise<AgentState>
   resetToken: () => Promise<AgentState>
@@ -182,6 +196,7 @@ export interface Api {
   settings: SettingsApi
   sync: SyncApi
   agent: AgentApi
+  sudo: SudoApi
   lock: LockApi
   network: NetworkApi
   updates: UpdatesApi

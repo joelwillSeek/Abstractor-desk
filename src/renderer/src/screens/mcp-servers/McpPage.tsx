@@ -3,6 +3,15 @@ import { Card } from '../../components/ui/Card'
 import { PanelHeader } from '../../components/ui/PanelHeader'
 import { useAgent } from '../../queries/agent'
 
+const STEPS = [
+  'Press "Copy JSON config" above.',
+  "Open your agent's MCP settings file. Its documentation says where it is.",
+  'Paste it in. If the file already has "mcpServers", add only the "abstractor" part inside it.',
+  'If your agent has a form instead, press "Copy address and token" and fill the two in.',
+  'Restart your agent and keep Abstractor open.',
+  'Try asking: "List my tools in Abstractor."'
+]
+
 export const McpPage = () => {
   const { agent, resetToken, copy } = useAgent()
   if (!agent) return null
@@ -36,6 +45,14 @@ export const McpPage = () => {
           </>
         )}
       </div>
+      <section className="flex flex-col gap-2 border-t border-outline-variant p-4">
+        <h3 className="text-title-sm">How to set it up</h3>
+        <ol className="list-decimal pl-5 text-body-sm text-on-surface-variant">
+          {STEPS.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </section>
     </Card>
   )
 }

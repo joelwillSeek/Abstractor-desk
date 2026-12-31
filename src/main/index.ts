@@ -79,6 +79,8 @@ const main = async () => {
     void services.agent
       .stop()
       .then(() => services.stop())
+      // After the tools, whose stop commands may still need it.
+      .then(() => services.sudo.stop())
       .finally(() => app.quit())
   })
 }

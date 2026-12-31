@@ -29,9 +29,9 @@ export const createToolActions = (store: ToolStore, runner: ProcessRunner, log: 
 
   return {
     autoStart,
-    start: (id: string) => void runner.start(approved(id), 'manual'),
+    start: (id: string, byAgent = false) => void runner.start(approved(id), 'manual', byAgent),
     // Stopping is always allowed; the runner skips unapproved stop commands.
-    stop: (id: string) => runner.stop(store.get(id)),
+    stop: (id: string, byAgent = false) => runner.stop(store.get(id), 'manual', byAgent),
     startQueue: (trigger: RunTrigger) =>
       store
         .list()

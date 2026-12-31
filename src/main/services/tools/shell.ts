@@ -4,12 +4,15 @@ import { homedir } from 'node:os'
 
 const windows = process.platform === 'win32'
 
-export const spawnCommand = (command: string): ChildProcess => {
+export const spawnCommand = (command: string, env: Record<string, string> = {}): ChildProcess => {
   // stdin stays open: stdio MCP servers exit when it closes.
-  const options = { cwd: homedir(), stdio: 'pipe' as const }
+  const options = { cwd: homedir(), stdio: 'pipe' as const, env: { ...process.env, ...env } }
   if (windows) return spawn(command, { ...options, shell: true, windowsHide: true })
   // A login shell gives the same PATH as a terminal. `detached` makes a process group.
-  return spawn(process.env['SHELL'] || '/bin/sh', ['-lc', command], { ...options, detached: true })
+  let shell = process.env['SHELL'] || '/bin/sh'
+  // The `sudo` function added for passwords is not valid fish.
+  if (env['SUDO_ASKPASS'] && shell.endsWith('fish')) shell = '/bin/sh'
+  return spawn(shell, ['-lc', command], { ...options, detached: true })
 }
 
 const signalGroup = (pid: number, signal: NodeJS.Signals | 0) => {

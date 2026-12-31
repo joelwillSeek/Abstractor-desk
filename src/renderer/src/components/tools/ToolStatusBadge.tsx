@@ -4,6 +4,7 @@ import { Badge, type BadgeVariant } from '../ui/Badge'
 const STATES: Record<ToolStatus['state'], { label: string; variant: BadgeVariant }> = {
   running: { label: 'Running', variant: 'success' },
   starting: { label: 'Starting', variant: 'primary' },
+  completed: { label: 'Completed', variant: 'primary' },
   failed: { label: 'Failed', variant: 'error' },
   stopped: { label: 'Stopped', variant: 'neutral' }
 }

@@ -1,9 +1,9 @@
 import { PLATFORMS, type Commands, type Platform } from './types'
 
-export const PLATFORM_META: Record<Platform, { label: string; icon: string; shell: string }> = {
-  macos: { label: 'macOS', icon: 'laptop_mac', shell: 'zsh / bash' },
-  linux: { label: 'Linux', icon: 'terminal', shell: 'bash / systemd' },
-  windows: { label: 'Windows', icon: 'desktop_windows', shell: 'PowerShell / cmd' }
+export const PLATFORM_META: Record<Platform, { label: string; icon: string }> = {
+  macos: { label: 'macOS', icon: 'laptop_mac' },
+  linux: { label: 'Linux', icon: 'terminal' },
+  windows: { label: 'Windows', icon: 'desktop_windows' }
 }
 
 export const toPlatform = (os: string): Platform =>

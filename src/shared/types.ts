@@ -50,7 +50,7 @@ export interface ToolData {
 }
 
 export interface ToolStatus {
-  state: 'stopped' | 'starting' | 'running' | 'failed'
+  state: 'stopped' | 'starting' | 'running' | 'completed' | 'failed'
   message?: string
 }
 export type Statuses = Record<string, ToolStatus>

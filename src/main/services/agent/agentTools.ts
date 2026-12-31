@@ -107,8 +107,8 @@ export const createAgentServer = (
     { description: 'Start a saved tool', inputSchema: { id: z.string() } },
     async ({ id }) => {
       unlocked()
-      actions.start(id)
-      return reply('Start requested. Check list_tools and get_logs for the result.')
+      actions.start(id, true)
+      return reply('Start requested. A command with sudo waits for the user to confirm in Abstractor. Check list_tools and get_logs.')
     }
   )
 
@@ -117,7 +117,7 @@ export const createAgentServer = (
     { description: 'Stop a running tool', inputSchema: { id: z.string() } },
     async ({ id }) => {
       unlocked()
-      await actions.stop(id)
+      await actions.stop(id, true)
       return reply('Stopped.')
     }
   )

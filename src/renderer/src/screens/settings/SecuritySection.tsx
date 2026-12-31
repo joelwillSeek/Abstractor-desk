@@ -5,11 +5,13 @@ import { PanelHeader } from '../../components/ui/PanelHeader'
 import { SelectField } from '../../components/ui/SelectField'
 import { useLock } from '../../queries/lock'
 import { useSettings } from '../../queries/settings'
+import { useSudo } from '../../queries/sudo'
 import { PasswordForm } from './PasswordForm'
 
 export const SecuritySection = () => {
   const { state, lockNow } = useLock()
   const { settings, update } = useSettings()
+  const sudo = useSudo()
   if (!state) return null
 
   return (
@@ -23,6 +25,11 @@ export const SecuritySection = () => {
       </PanelHeader>
       <div className="flex flex-col items-start gap-4 p-4">
         <PasswordForm enabled={state.enabled} />
+        {sudo.remembered && (
+          <Button icon="key_off" onClick={() => sudo.forget.mutate()}>
+            Forget administrator password
+          </Button>
+        )}
         {state.enabled && (
           <SelectField
             label="Lock when the computer is idle"
