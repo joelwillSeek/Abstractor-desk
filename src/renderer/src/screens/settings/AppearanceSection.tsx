@@ -23,7 +23,7 @@ export const AppearanceSection = () => {
 
   return (
     <Card>
-      <PanelHeader title="Appearance" description="Theme and personalization for this device." />
+      <PanelHeader title="Appearance" description="Theme and personalization." />
       <div className="flex flex-col items-start gap-4 p-4">
         <span className="text-label-sm text-on-surface-variant">Theme</span>
         <SegmentedControl

@@ -59,6 +59,17 @@ export const createDriveClient = (http: ApiClient, accessToken: () => Promise<st
       return { id, content: body ? JSON.parse(body) : null }
     },
 
+    /** Deletes the older versions Drive keeps of a file, so removed data is really gone. */
+    async deleteHistory(id: string) {
+      const { revisions } = await request<{ revisions: { id: string }[] }>({
+        url: `${API}/files/${id}/revisions?fields=revisions(id)&pageSize=1000`
+      })
+      // Oldest first; the last one is the current content.
+      for (const revision of revisions.slice(0, -1)) {
+        await request({ method: 'delete', url: `${API}/files/${id}/revisions/${revision.id}` })
+      }
+    },
+
     async write(id: string, content: unknown) {
       await request({
         method: 'patch',

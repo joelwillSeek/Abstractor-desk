@@ -4,6 +4,7 @@ import type {
   NetworkEntry,
   Settings,
   Statuses,
+  SyncChoice,
   SyncState,
   ToolInput,
   ToolView
@@ -38,6 +39,7 @@ export const TO_SYSTEM = {
   syncConnect: 'sync:connect',
   syncDisconnect: 'sync:disconnect',
   syncNow: 'sync:now',
+  syncSetChoice: 'sync:set-choice',
   networkList: 'network:list',
   networkClear: 'network:clear',
   logsRead: 'logs:read',
@@ -50,6 +52,7 @@ export const TO_SYSTEM = {
 export const TO_RENDERER = {
   windowMaximized: 'window:maximized',
   toolsChanged: 'tools:changed',
+  settingsChanged: 'settings:changed',
   toolsStatus: 'tools:status',
   lockChanged: 'lock:changed',
   syncChanged: 'sync:changed',
@@ -92,6 +95,8 @@ export interface ToolsApi {
 }
 
 export interface SettingsApi {
+  /** Sync brought new settings. */
+  onChanged(callback: () => void): Unsubscribe
   get(): Promise<Settings>
   set(settings: Settings): Promise<void>
 }
@@ -107,6 +112,8 @@ export interface LockApi {
 }
 
 export interface SyncApi {
+  /** Turning a part off removes it from Drive. Every device keeps its copy. */
+  setChoice(choice: SyncChoice, on: boolean): Promise<void>
   state(): Promise<SyncState>
   connect(): Promise<void>
   disconnect(): Promise<void>

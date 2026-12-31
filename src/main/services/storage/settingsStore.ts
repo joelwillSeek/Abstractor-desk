@@ -1,21 +1,46 @@
 import { nativeTheme } from 'electron'
-import type { Settings } from '../../../shared/types'
+import type { Settings, StampedSettings, SyncedSettings } from '../../../shared/types'
 import { DEFAULT_SETTINGS } from '../../../shared/types'
+import { NEVER, parseSyncedSettings } from '../../validate'
 import type { Storage } from './storage'
 
 export const createSettingsStore = async (
   file: Storage['settings'],
   onChange: (settings: Settings) => void
 ) => {
-  let settings = await file.read(DEFAULT_SETTINGS)
-  onChange(settings)
+  let saved: StampedSettings = await file.read({ ...DEFAULT_SETTINGS, updatedAt: NEVER })
+  let onLocalChange = () => {}
+  const settings = (): Settings => {
+    const { updatedAt: _date, ...rest } = saved
+    return rest
+  }
+  const snapshot = (): SyncedSettings => parseSyncedSettings(saved)
+
+  const apply = (next: StampedSettings) => {
+    saved = next
+    onChange(settings())
+    return file.write(saved)
+  }
+  onChange(settings())
 
   return {
-    get: () => settings,
-    set(next: Settings) {
-      settings = next
-      onChange(settings)
-      return file.write(settings)
+    get: settings,
+    snapshot,
+    onLocalChange(listener: () => void) {
+      onLocalChange = listener
+    },
+    /** A change made on this device. */
+    async set(next: Settings) {
+      const stamped = { ...next, updatedAt: saved.updatedAt }
+      const shared = JSON.stringify(parseSyncedSettings(stamped)) !== JSON.stringify(snapshot())
+      if (shared) stamped.updatedAt = new Date().toISOString()
+      await apply(stamped)
+      if (shared) onLocalChange()
+    },
+    /** Settings from another device, unless they were changed here in the meantime. */
+    async replace(next: SyncedSettings) {
+      if (next.updatedAt < saved.updatedAt) return
+      await apply({ ...next, seenShortcuts: saved.seenShortcuts })
     }
   }
 }

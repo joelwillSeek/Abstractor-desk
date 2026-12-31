@@ -1,6 +1,6 @@
 // Removes sign-in secrets before a call is kept or shown.
 const SECRET =
-  /^(authorization|cookie|set-cookie|client_secret|refresh_token|access_token|id_token|token|code|code_verifier)$/i
+  /^(authorization|cookie|set-cookie|client_secret|refresh_token|access_token|id_token|token|code|code_verifier|passwordSalt|passwordHash)$/i
 const HIDDEN = '[hidden]'
 const MAX_LENGTH = 20_000
 

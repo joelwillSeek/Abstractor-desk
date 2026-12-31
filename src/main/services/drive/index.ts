@@ -4,10 +4,13 @@ import { keychain } from '../lock/keychain'
 import type { AppLock } from '../lock/appLock'
 import type { ApiClient } from '../network/apiClient'
 import type { PageSender } from '../pageSender'
+import type { SettingsStore } from '../storage/settingsStore'
 import type { Storage } from '../storage/storage'
 import type { ToolStore } from '../tools/toolStore'
+import { createChoices } from './choices'
 import { createSession } from './session'
 import { createSyncEngine } from './syncEngine'
+import { syncedParts } from './synced'
 import { createTokenStore } from './tokenStore'
 
 const googleClient = () => {
@@ -17,8 +20,15 @@ const googleClient = () => {
 }
 
 /** Sync needs the tools and the tools tell sync about changes, so the store is attached later. */
-export const createDrive = (storage: Storage, page: PageSender, lock: AppLock, http: ApiClient) => {
+export const createDrive = async (
+  storage: Storage,
+  page: PageSender,
+  lock: AppLock,
+  settings: SettingsStore,
+  http: ApiClient
+) => {
   let store: ToolStore
+  const choices = await createChoices(storage.syncChoices)
   const session = createSession(
     http,
     googleClient(),
@@ -29,9 +39,14 @@ export const createDrive = (storage: Storage, page: PageSender, lock: AppLock, h
     http,
     session,
     () => store,
+    syncedParts(settings, lock, () => page(TO_RENDERER.settingsChanged)),
+    choices,
     // A locked app sends no data to the page.
     (state) => !lock.isLocked() && page(TO_RENDERER.syncChanged, state)
   )
+  settings.onLocalChange(() => sync.scheduleSoon())
+  lock.onLocalChange(() => sync.scheduleSoon())
+
   return {
     sync,
     attach: (tools: ToolStore) => {
@@ -40,4 +55,4 @@ export const createDrive = (storage: Storage, page: PageSender, lock: AppLock, h
   }
 }
 
-export type Drive = ReturnType<typeof createDrive>
+export type Drive = Awaited<ReturnType<typeof createDrive>>

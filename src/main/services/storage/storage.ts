@@ -1,7 +1,12 @@
 // Everything the app keeps on disk is declared here. No other file builds a data path.
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseApprovals, parseSettings, parseToolData } from '../../validate'
+import {
+  parseApprovals,
+  parseStampedSettings,
+  parseSyncChoices,
+  parseToolData
+} from '../../validate'
 
 /** A file that is replaced atomically, one write at a time. */
 const createFile = (path: string) => {
@@ -56,7 +61,9 @@ export const createStorage = (folder: string) => ({
   tools: createJsonFile(join(folder, 'tools.json'), parseToolData),
   /** Synced commands approved on this device. Never synced. */
   approvals: createJsonFile(join(folder, 'approvals.json'), parseApprovals),
-  settings: createJsonFile(join(folder, 'settings.json'), parseSettings),
+  settings: createJsonFile(join(folder, 'settings.json'), parseStampedSettings),
+  /** Which parts are kept on Drive. */
+  syncChoices: createJsonFile(join(folder, 'sync.json'), parseSyncChoices),
   /** The password hash, encrypted by the keychain. */
   lock: createFile(join(folder, 'lock.json')),
   /** The Google refresh token, encrypted by the keychain. */

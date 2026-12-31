@@ -1,7 +1,7 @@
 // The saved tools and MCP servers: kept in memory, written to disk after every change.
 import { createHash, randomUUID } from 'node:crypto'
 import type { Tool, ToolData, ToolInput, ToolView } from '../../../shared/types'
-import { SCHEMA_VERSION } from '../../validate'
+import { emptyToolData } from '../../validate'
 import type { Storage } from '../storage/storage'
 
 type Files = Pick<Storage, 'tools' | 'approvals'>
@@ -24,7 +24,7 @@ export class ToolStore {
 
   /** Reads the saved tools. Use this instead of `new`, which cannot wait for files. */
   static async open(files: Files, listeners: Listeners): Promise<ToolStore> {
-    const data = await files.tools.read(emptyData())
+    const data = await files.tools.read(emptyToolData())
     const approvals = await files.approvals.read({})
     return new ToolStore(data, approvals, files, listeners)
   }
@@ -125,9 +125,7 @@ export class ToolStore {
   replace(next: ToolData) {
     if (JSON.stringify(next) === JSON.stringify(this.data)) return
     this.data = next
-    this.files.tools
-      .write(next)
-      .catch((error) => console.error('Could not save the tools', error))
+    this.files.tools.write(next).catch((error) => console.error('Could not save the tools', error))
     this.listeners.onChange()
   }
 
@@ -153,14 +151,4 @@ export class ToolStore {
 function fingerprint(tool: Tool) {
   const commands = JSON.stringify([tool.commands, tool.stopCommands])
   return createHash('sha256').update(commands).digest('hex')
-}
-
-function emptyData(): ToolData {
-  return {
-    schemaVersion: SCHEMA_VERSION,
-    items: [],
-    deleted: {},
-    order: [],
-    orderUpdatedAt: new Date(0).toISOString()
-  }
 }

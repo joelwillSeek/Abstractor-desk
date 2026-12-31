@@ -28,7 +28,8 @@ export const DrivePage = () => {
         {sync.connected ? <DriveAccount sync={sync} /> : <DriveConnect configured={sync.configured} />}
         <p className="text-body-sm text-on-surface-variant">
           Commands are uploaded as written, so do not put passwords or tokens in them. Commands that
-          arrive from another device wait for your approval before they can run here. Activity logs
+          arrive from another device wait for your approval before they can run here. Settings and
+          the lock password sync too. Activity logs
           stay on this device.
         </p>
       </div>

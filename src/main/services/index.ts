@@ -16,7 +16,7 @@ export const createServices = async (win: () => BrowserWindow) => {
   const lock = await createLock(storage, page)
   const settings = await createSettings(storage)
   const { http, networkLog } = createNetwork(page, lock)
-  const drive = createDrive(storage, page, lock, http)
+  const drive = await createDrive(storage, page, lock, settings, http)
   const tools = await createTools(storage, page, lock, drive)
   const background = createBackground({ lock, settings, drive, tools })
 

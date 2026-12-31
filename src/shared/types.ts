@@ -90,6 +90,17 @@ export const DEFAULT_SETTINGS: Settings = {
   seenShortcuts: false
 }
 
+/** Settings as they are saved and synced, with the time of the last change. */
+export type StampedSettings = Settings & { updatedAt: string }
+/** The settings every device shares. Seeing the welcome list is per device. */
+export type SyncedSettings = Omit<StampedSettings, 'seenShortcuts'>
+
+/** The lock as it travels through Drive. A null password means the lock was turned off. */
+export interface SyncedLock {
+  updatedAt: string
+  password: { passwordSalt: string; passwordHash: string } | null
+}
+
 export interface LockState {
   enabled: boolean
   locked: boolean
@@ -107,7 +118,17 @@ export interface LogRecord {
   trigger?: RunTrigger
 }
 
+/** What is kept on Drive. Shared by all devices, so one does not put back what another removed. */
+export interface SyncChoices {
+  tools: boolean
+  settings: boolean
+  lock: boolean
+  updatedAt: string
+}
+export type SyncChoice = Exclude<keyof SyncChoices, 'updatedAt'>
+
 export interface SyncState {
+  choices: SyncChoices
   configured: boolean
   connected: boolean
   account: { name: string; email: string } | null

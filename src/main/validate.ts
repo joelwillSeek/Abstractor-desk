@@ -10,6 +10,11 @@ import {
   type Commands,
   type Schedule,
   type Settings,
+  type StampedSettings,
+  type SyncChoice,
+  type SyncChoices,
+  type SyncedLock,
+  type SyncedSettings,
   type Tool,
   type ToolData,
   type ToolInput
@@ -102,6 +107,14 @@ const parseTool = (value: unknown): Tool => {
   }
 }
 
+export const emptyToolData = (): ToolData => ({
+  schemaVersion: SCHEMA_VERSION,
+  items: [],
+  deleted: {},
+  order: [],
+  orderUpdatedAt: new Date(0).toISOString()
+})
+
 export const parseToolData = (value: unknown): ToolData => {
   const source = record(value, 'data file')
   if (typeof source.schemaVersion !== 'number') fail('schemaVersion')
@@ -152,6 +165,56 @@ export const parseSettings = (value: unknown): Settings => {
       fail('auto-lock time'),
     shortcuts: parseShortcuts(source.shortcuts),
     seenShortcuts: source.seenShortcuts === true
+  }
+}
+
+/** Files saved before settings were synced have no date, so any dated copy is newer. */
+export const NEVER = new Date(0).toISOString()
+
+export const parseStampedSettings = (value: unknown): StampedSettings => {
+  const { updatedAt } = record(value, 'settings')
+  return {
+    ...parseSettings(value),
+    updatedAt: updatedAt === undefined ? NEVER : isoDate(updatedAt, 'settings date')
+  }
+}
+
+export const parseSyncedSettings = (value: unknown): SyncedSettings => {
+  const { seenShortcuts: _local, ...shared } = parseStampedSettings(value)
+  return shared
+}
+
+export const parseSyncedLock = (value: unknown): SyncedLock => {
+  const source = record(value, 'lock')
+  const updatedAt = isoDate(source.updatedAt, 'lock date')
+  if (source.password === null) return { updatedAt, password: null }
+  const password = record(source.password, 'lock password')
+  return {
+    updatedAt,
+    password: {
+      passwordSalt: text(password.passwordSalt, 'salt', 100),
+      passwordHash: text(password.passwordHash, 'hash', 100)
+    }
+  }
+}
+
+export const DEFAULT_CHOICES: SyncChoices = {
+  tools: true,
+  settings: true,
+  lock: true,
+  updatedAt: NEVER
+}
+
+export const parseSyncChoice = (value: unknown): SyncChoice =>
+  oneOf(value, ['tools', 'settings', 'lock'] as const, 'sync choice')
+
+export const parseSyncChoices = (value: unknown): SyncChoices => {
+  const source = record(value, 'sync choices')
+  return {
+    tools: source.tools !== false,
+    settings: source.settings !== false,
+    lock: source.lock !== false,
+    updatedAt: isoDate(source.updatedAt, 'sync choices date')
   }
 }
 

@@ -73,7 +73,8 @@ Ask the owner before replacing any of these or adding a library that overlaps wi
 ### Storage
 
 1. Every file in `userData` is declared in `src/main/services/storage/storage.ts`. Services receive the file they need and never build a data path.
-2. Secrets are encrypted with the system keychain (`safeStorage`) before they are written.
+2. Secrets are encrypted with the system keychain (`safeStorage`) before they are written. One exception, chosen by the owner: the Drive file carries the lock password's salted hash, so every device has the same password.
+3. Tools, settings and the lock password sync, and the user can turn each off, which deletes it from Drive. The Google token, command approvals and activity logs never leave the device.
 
 ### HTTP
 

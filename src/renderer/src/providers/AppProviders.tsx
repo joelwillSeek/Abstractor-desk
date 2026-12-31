@@ -27,6 +27,9 @@ const openStartPage = async () => {
 const listenToMain = () => {
   const stops = [
     window.api.lock.onChanged(onLock),
+    window.api.settings.onChanged(
+      () => void queryClient.invalidateQueries({ queryKey: keys.settings })
+    ),
     window.api.tools.onChanged(() => {
       void queryClient.invalidateQueries({ queryKey: keys.tools })
       void queryClient.invalidateQueries({ queryKey: keys.statuses })
