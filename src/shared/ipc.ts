@@ -150,7 +150,7 @@ export interface AgentApi {
   state: () => Promise<AgentState>
   resetToken: () => Promise<AgentState>
   /** Puts what an agent needs to connect on the clipboard. */
-  copy: (what: 'json' | 'plain') => Promise<void>
+  copy: (what: 'message' | 'json' | 'plain') => Promise<void>
 }
 
 export interface SyncApi {
