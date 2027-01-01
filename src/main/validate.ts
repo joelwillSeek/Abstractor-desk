@@ -110,7 +110,8 @@ const parseTool = (value: unknown): Tool => {
     ...parseToolInput(source),
     id: parseId(source.id),
     createdAt: isoDate(source.createdAt, 'createdAt'),
-    updatedAt: isoDate(source.updatedAt, 'updatedAt')
+    updatedAt: isoDate(source.updatedAt, 'updatedAt'),
+    changedByAgent: source.changedByAgent === true
   }
 }
 

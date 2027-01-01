@@ -1,5 +1,6 @@
 import type { ToolStatus, ToolView } from '../../../../shared/types'
-import { RunButton } from '../../components/tools/RunButton'
+import { AgentBadge } from '../../components/tools/AgentBadge'
+import { RunButton }from '../../components/tools/RunButton'
 import { ToolMenu } from '../../components/tools/ToolMenu'
 import { Badge } from '../../components/ui/Badge'
 import { Icon } from '../../components/ui/Icon'
@@ -26,6 +27,7 @@ export const AutoRunItem = ({ tool, status }: { tool: ToolView; status?: ToolSta
                   ? `Scheduled · ${tool.schedule?.time} · ${tool.schedule?.cadence}`
                   : 'On app launch'}
               </Badge>
+              {tool.changedByAgent && <AgentBadge />}
               {tool.port && (
                 <span className="font-mono text-mono-sm text-on-surface-variant">:{tool.port}</span>
               )}

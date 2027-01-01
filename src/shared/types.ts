@@ -33,6 +33,8 @@ export interface Tool extends ToolInput {
   id: string
   createdAt: string
   updatedAt: string
+  /** True when an agent made the last save. The next save by the user clears it. */
+  changedByAgent: boolean
 }
 
 export interface ToolView extends Tool {

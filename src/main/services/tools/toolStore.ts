@@ -67,7 +67,8 @@ export class ToolStore {
       ...input,
       id: existing?.id ?? randomUUID(),
       createdAt: existing?.createdAt ?? now,
-      updatedAt: now
+      updatedAt: now,
+      changedByAgent: by === 'agent'
     }
     // Commands typed here are trusted. Editing an unapproved tool does not approve it.
     // An agent's new or changed commands wait for the user; unchanged ones stay approved.
